@@ -1,6 +1,6 @@
 @extends('layouts.store')
 
-@section('title', 'Returns — Ruh Cloth')
+@section('title', 'Returns — Revecart')
 
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-rose-50 via-purple-50 to-indigo-50">

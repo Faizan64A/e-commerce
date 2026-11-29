@@ -50,6 +50,30 @@ class ProductCatalog
                 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=900&h=1100&fit=crop',
                 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=900&h=1100&fit=crop',
             ]),
+            self::item(9, 'Men Tailored Cotton Kurta', 4499, 5299, 5, 61, true, true, 15, 16, 'men', 'Men', 'Crisp tailored cotton kurta for men with a structured collar and breathable finish for everyday and festive wear.', [
+                'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=900&h=1100&fit=crop',
+            ], 'men-kurtas', 'Kurtas & Shalwar'),
+            self::item(10, 'Men Charcoal Smart Casual Shirt', 3799, 4499, 4, 48, true, false, 16, 20, 'men', 'Men', 'Modern slim-fit casual shirt crafted from soft woven cotton, ideal for workdays and weekend evenings.', [
+                'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&h=1100&fit=crop',
+            ], 'men-casuals', 'Smart Casuals'),
+            self::item(11, 'Kids Festive Cotton Set', 2999, 3599, 5, 39, true, false, 17, 15, 'kids', 'Kids', 'Soft, breathable two-piece festive outfit designed for all-day comfort and playful movement.', [
+                'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=900&h=1100&fit=crop',
+            ], 'kids-festive', 'Festive Wear'),
+            self::item(12, 'Kids Everyday Denim & Tee Set', 2699, 3199, 4, 27, false, true, 16, 18, 'kids', 'Kids', 'Durable everyday wear set for kids made with gentle, skin-friendly cotton.', [
+                'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=900&h=1100&fit=crop',
+            ], 'kids-everyday', 'Everyday Wear'),
+            self::item(13, 'Gold-Plated Statement Earrings', 2499, 2999, 5, 74, true, true, 17, 25, 'jewelry', 'Jewelry', 'Hand-finished gold-plated drop earrings with a timeless, lightweight silhouette for day-to-night styling.', [
+                'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&h=1100&fit=crop',
+            ], 'earrings', 'Earrings'),
+            self::item(14, 'Minimalist Pearl Pendant Necklace', 3299, 3999, 5, 53, true, false, 18, 14, 'jewelry', 'Jewelry', 'Delicate freshwater-style pearl pendant on a fine gold-tone chain.', [
+                'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&h=1100&fit=crop',
+                'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&h=1100&fit=crop',
+            ], 'necklaces', 'Necklaces & Pendants'),
         ];
     }
 
@@ -59,6 +83,10 @@ class ProductCatalog
     public static function categories(): array
     {
         return [
+            ['slug' => 'women', 'name' => 'Women', 'image' => 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=400&fit=crop'],
+            ['slug' => 'men', 'name' => 'Men', 'image' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=400&h=400&fit=crop'],
+            ['slug' => 'kids', 'name' => 'Kids', 'image' => 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=400&h=400&fit=crop'],
+            ['slug' => 'jewelry', 'name' => 'Jewelry', 'image' => 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&h=400&fit=crop'],
             ['slug' => 'kurtas-kurtis', 'name' => 'Kurtas & Kurtis', 'image' => 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&h=400&fit=crop'],
             ['slug' => 'lawn-suits', 'name' => 'Lawn Suits', 'image' => 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=400&fit=crop'],
             ['slug' => 'formal-wear', 'name' => 'Formal Wear', 'image' => 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=400&h=400&fit=crop'],
@@ -115,20 +143,73 @@ class ProductCatalog
     }
 
     /**
+     * @return list<array{slug: string, name: string}>
+     */
+    public static function subcategoriesFor(string $slug): array
+    {
+        return match ($slug) {
+            'women' => [
+                ['slug' => 'kurtas-kurtis', 'name' => 'Kurtas & Kurtis'],
+                ['slug' => 'lawn-suits', 'name' => 'Lawn Suits'],
+                ['slug' => 'formal-wear', 'name' => 'Formal Wear'],
+                ['slug' => 'unstitched', 'name' => 'Unstitched'],
+                ['slug' => 'co-ords', 'name' => 'Co-ord Sets'],
+            ],
+            'men' => [
+                ['slug' => 'men-kurtas', 'name' => 'Kurtas & Shalwar'],
+                ['slug' => 'men-casuals', 'name' => 'Smart Casuals'],
+                ['slug' => 'waistcoats', 'name' => 'Waistcoats'],
+                ['slug' => 'men-formals', 'name' => 'Formal Shirts'],
+            ],
+            'kids' => [
+                ['slug' => 'kids-festive', 'name' => 'Festive Wear'],
+                ['slug' => 'kids-everyday', 'name' => 'Everyday Wear'],
+                ['slug' => 'kids-boys', 'name' => 'Boys'],
+                ['slug' => 'kids-girls', 'name' => 'Girls'],
+            ],
+            'jewelry' => [
+                ['slug' => 'earrings', 'name' => 'Earrings'],
+                ['slug' => 'necklaces', 'name' => 'Necklaces & Pendants'],
+                ['slug' => 'bangles', 'name' => 'Bangles'],
+                ['slug' => 'rings', 'name' => 'Rings'],
+            ],
+            'accessories' => [
+                ['slug' => 'dupattas-shawls', 'name' => 'Dupattas & Shawls'],
+                ['slug' => 'bags', 'name' => 'Bags'],
+            ],
+            default => [],
+        };
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
-    public static function byCategory(string $slug): array
+    public static function byCategory(string $slug, ?string $subSlug = null): array
     {
         if ($slug === 'new-arrivals') {
-            return array_values(array_filter(
+            $items = array_values(array_filter(
                 self::all(),
                 fn (array $product): bool => $product['is_new'] === true,
             ));
+        } elseif ($slug === 'women') {
+            $items = array_values(array_filter(
+                self::all(),
+                fn (array $product): bool => in_array($product['category_slug'], ['women', 'kurtas-kurtis', 'lawn-suits', 'formal-wear'], true),
+            ));
+        } else {
+            $items = array_values(array_filter(
+                self::all(),
+                fn (array $product): bool => $product['category_slug'] === $slug,
+            ));
+        }
+
+        if ($subSlug === null || $subSlug === '') {
+            return $items;
         }
 
         return array_values(array_filter(
-            self::all(),
-            fn (array $product): bool => $product['category_slug'] === $slug,
+            $items,
+            fn (array $product): bool => $product['subcategory_slug'] === $subSlug || $product['category_slug'] === $subSlug,
         ));
     }
 
@@ -166,7 +247,12 @@ class ProductCatalog
         string $category,
         string $description,
         array $images,
+        ?string $subcategorySlug = null,
+        ?string $subcategory = null,
     ): array {
+        $resolvedSubSlug = $subcategorySlug ?? ($categorySlug === 'accessories' ? 'dupattas-shawls' : $categorySlug);
+        $resolvedSubName = $subcategory ?? ($categorySlug === 'accessories' ? 'Dupattas & Shawls' : $category);
+
         return [
             'id' => $id,
             'name' => $name,
@@ -181,6 +267,8 @@ class ProductCatalog
             'stock_count' => $stockCount,
             'category_slug' => $categorySlug,
             'category' => $category,
+            'subcategory_slug' => $resolvedSubSlug,
+            'subcategory' => $resolvedSubName,
             'description' => $description,
             'images' => $images,
         ];

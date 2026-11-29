@@ -35,7 +35,7 @@ class PageController extends Controller
     {
         return view('pages.legal', [
             'title' => 'Privacy Policy',
-            'intro' => 'How Ruh Cloth collects, uses, and protects your information.',
+            'intro' => 'How Revecart collects, uses, and protects your information.',
             'sections' => [
                 ['heading' => 'Information we collect', 'body' => 'We collect the name, email, phone, and delivery address you provide at checkout or in your profile, plus items stored in your cart and wishlist on this device.'],
                 ['heading' => 'How we use it', 'body' => 'We use this information to process orders, share shipping updates, and improve the store experience. Frontend-only demo data stays in your browser until a backend is connected.'],
@@ -48,7 +48,7 @@ class PageController extends Controller
     {
         return view('pages.legal', [
             'title' => 'Terms of Service',
-            'intro' => 'The rules for browsing and placing orders on Ruh Cloth.',
+            'intro' => 'The rules for browsing and placing orders on Revecart.',
             'sections' => [
                 ['heading' => 'Orders', 'body' => 'Prices are shown in PKR. This frontend demo stores orders locally and does not charge a real payment. A live store would confirm stock before accepting an order.'],
                 ['heading' => 'Content', 'body' => 'Product photos and copy on this demo are for design purposes. You may not reuse them commercially without permission.'],

@@ -2,21 +2,20 @@
     $onDark = $onDark ?? false;
     $size = $size ?? 'md';
     $mark = $size === 'lg' ? 'h-12 w-12' : 'h-9 w-9 sm:h-10 sm:w-10';
-    $word = $size === 'lg' ? 'text-2xl' : 'text-[15px] sm:text-lg';
+    $word = $size === 'lg' ? 'text-2xl' : 'text-[17px] sm:text-xl';
 @endphp
 
-<a href="{{ route('products.index') }}" class="inline-flex shrink-0 items-center gap-2 no-underline">
-    <span class="relative flex {{ $mark }} items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 via-fuchsia-500 to-purple-600 shadow-md shadow-rose-200/60">
-        <svg class="h-5 w-5 text-white sm:h-6 sm:w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+<a href="{{ route('products.index') }}" class="group inline-flex shrink-0 items-center gap-3 no-underline">
+    <span class="relative flex {{ $mark }} items-center justify-center rounded-2xl border {{ $onDark ? 'border-[#B08D57]/50 bg-white/5' : 'border-[#141413] bg-[#141413]' }} shadow-sm transition duration-300 group-hover:border-[#B08D57]">
+        <svg class="h-5 w-5 text-[#B08D57] sm:h-6 sm:w-6" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M16 4 27 10.5v11L16 28 5 21.5v-11L16 4Z" class="opacity-35" />
+            <path d="M12 21V11h5.5a3 3 0 0 1 0 6H12m4.5 0L20 21" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-300 ring-2 ring-white"></span>
     </span>
     <span class="leading-none">
-        <span class="{{ $word }} font-display block font-semibold tracking-[0.04em]">
-            <span class="bg-gradient-to-r from-rose-500 to-purple-600 bg-clip-text text-transparent">RUH</span>
-            <span class="{{ $onDark ? 'text-white' : 'text-slate-800' }}"> CLOTH</span>
+        <span class="{{ $word }} font-display block font-bold tracking-[0.12em]">
+            <span class="{{ $onDark ? 'text-[#FAF9F6]' : 'text-[#141413]' }}">REVE</span><span class="text-[#B08D57]">CART</span>
         </span>
-        <span class="mt-1 hidden font-sans text-[9px] font-medium tracking-[0.28em] {{ $onDark ? 'text-white/70' : 'text-slate-400' }} sm:block">SOUL OF FASHION</span>
+        <span class="mt-1 hidden font-sans text-[8.5px] font-semibold tracking-[0.3em] uppercase {{ $onDark ? 'text-stone-400' : 'text-stone-500' }} sm:block">Curated Store</span>
     </span>
 </a>

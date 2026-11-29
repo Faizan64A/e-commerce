@@ -2,51 +2,204 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\ProductCatalog;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Subcategory;
+use App\Support\Storefront;
+use App\Support\StorefrontCache;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
-        return view('products.index', [
-            'products' => ProductCatalog::all(),
-        ]);
+        $pageNumber = max(1, $request->integer('page', 1));
+        $key = StorefrontCache::listingKey('home', $pageNumber);
+
+        $cached = Cache::remember($key, now()->addMinutes(30), function () use ($request): array {
+            $paginator = Product::query()->storefront()->orderByDesc('id')->paginate(24);
+
+            return $this->serializePage($paginator, $request);
+        });
+
+        return $this->respondWithCachedListing($request, $cached, 'products.index');
     }
 
-    public function show(int $id): View
+    public function show(string $slug): View
     {
-        $product = ProductCatalog::find($id);
+        $key = StorefrontCache::detailKey($slug);
 
-        abort_if($product === null, 404);
+        $payload = Cache::remember($key, now()->addMinutes(30), function () use ($slug): array {
+            $product = Product::query()
+                ->storefront()
+                ->with(['reviews.user', 'supplier'])
+                ->where('slug', $slug)
+                ->firstOrFail();
 
-        return view('products.show', [
-            'product' => $product,
-            'relatedProducts' => ProductCatalog::related($id),
-        ]);
+            $related = Product::query()
+                ->storefront()
+                ->where('id', '!=', $product->id)
+                ->where(function ($query) use ($product): void {
+                    $query->where('subcategory_id', $product->subcategory_id)
+                        ->orWhere('category_id', $product->category_id);
+                })
+                ->limit(3)
+                ->get();
+
+            return [
+                'product' => Storefront::detail($product),
+                'relatedProducts' => Storefront::cards($related),
+            ];
+        });
+
+        return view('products.show', $payload);
     }
 
-    public function search(Request $request): View
+    public function search(Request $request): View|JsonResponse
     {
-        $query = (string) $request->string('q');
+        $query = trim($request->string('q')->toString());
+        $pageNumber = max(1, $request->integer('page', 1));
+        $key = StorefrontCache::listingKey('search', $pageNumber, mb_strtolower($query));
 
-        return view('products.search', [
-            'query' => $query,
-            'products' => ProductCatalog::search($query),
-        ]);
+        $cached = Cache::remember($key, now()->addMinutes(15), function () use ($query, $request): array {
+            $products = Product::query()->storefront()->orderByDesc('id');
+
+            if ($query !== '') {
+                $products->where(function ($builder) use ($query): void {
+                    $builder->where('name', 'like', "%{$query}%")
+                        ->orWhere('description', 'like', "%{$query}%")
+                        ->orWhereHas('category', fn ($category) => $category->where('name', 'like', "%{$query}%"))
+                        ->orWhereHas('subcategory', fn ($subcategory) => $subcategory->where('name', 'like', "%{$query}%"));
+                });
+            }
+
+            return $this->serializePage($products->paginate(24)->withQueryString(), $request);
+        });
+
+        return $this->respondWithCachedListing($request, $cached, 'products.search', ['query' => $query]);
     }
 
-    public function category(string $slug): View
+    public function category(Request $request, string $slug): View|JsonResponse
     {
-        $known = $slug === 'new-arrivals' || collect(ProductCatalog::categories())->contains('slug', $slug);
+        $pageNumber = max(1, $request->integer('page', 1));
 
-        abort_unless($known, 404);
+        if ($slug === 'new-arrivals') {
+            $key = StorefrontCache::listingKey('category', $pageNumber, 'new-arrivals');
+            $cached = Cache::remember($key, now()->addMinutes(30), function () use ($request): array {
+                return $this->serializePage(
+                    Product::query()->storefront()->where('is_new', true)->orderByDesc('id')->paginate(24),
+                    $request,
+                );
+            });
 
-        return view('products.category', [
-            'slug' => $slug,
-            'name' => ProductCatalog::categoryName($slug),
-            'products' => ProductCatalog::byCategory($slug),
+            return $this->respondWithCachedListing($request, $cached, 'products.category', [
+                'slug' => $slug,
+                'name' => 'New Arrivals',
+                'subcategories' => [],
+                'activeSub' => null,
+            ]);
+        }
+
+        $requestedSub = $request->string('sub')->toString();
+        $key = StorefrontCache::listingKey('category', $pageNumber, $slug.'|'.$requestedSub);
+
+        $cached = Cache::remember($key, now()->addMinutes(30), function () use ($slug, $requestedSub, $request): ?array {
+            $category = Category::query()->where('slug', $slug)->where('is_active', true)->first();
+
+            if ($category) {
+                $subcategories = $category->subcategories()->where('is_active', true)->get();
+                $active = $subcategories->firstWhere('slug', $requestedSub);
+                $products = Product::query()->storefront()->where('category_id', $category->id)->orderByDesc('id');
+
+                if ($active) {
+                    $products->where('subcategory_id', $active->id);
+                }
+
+                return [
+                    'page' => $this->serializePage($products->paginate(24)->withQueryString(), $request),
+                    'extra' => [
+                        'slug' => $slug,
+                        'name' => $category->name,
+                        'subcategories' => $subcategories->map(fn (Subcategory $sub): array => [
+                            'slug' => $sub->slug,
+                            'name' => $sub->name,
+                        ])->all(),
+                        'activeSub' => $active?->slug,
+                    ],
+                ];
+            }
+
+            $subcategory = Subcategory::query()->where('slug', $slug)->where('is_active', true)->first();
+            if ($subcategory === null) {
+                return null;
+            }
+
+            return [
+                'page' => $this->serializePage(
+                    Product::query()->storefront()->where('subcategory_id', $subcategory->id)->orderByDesc('id')->paginate(24),
+                    $request,
+                ),
+                'extra' => [
+                    'slug' => $slug,
+                    'name' => $subcategory->name,
+                    'subcategories' => [],
+                    'activeSub' => null,
+                ],
+            ];
+        });
+
+        abort_if($cached === null, 404);
+
+        return $this->respondWithCachedListing($request, $cached['page'], 'products.category', $cached['extra']);
+    }
+
+    /**
+     * @return array{cards: list<array<string, mixed>>, total: int, perPage: int, currentPage: int, path: string, query: array<string, mixed>}
+     */
+    private function serializePage(LengthAwarePaginator $page, Request $request): array
+    {
+        return [
+            'cards' => Storefront::cards($page->getCollection()),
+            'total' => $page->total(),
+            'perPage' => $page->perPage(),
+            'currentPage' => $page->currentPage(),
+            'path' => $page->path(),
+            'query' => $request->query(),
+        ];
+    }
+
+    /**
+     * @param  array{cards: list<array<string, mixed>>, total: int, perPage: int, currentPage: int, path: string, query: array<string, mixed>}  $cached
+     * @param  array<string, mixed>  $data
+     */
+    private function respondWithCachedListing(Request $request, array $cached, string $view, array $data = []): View|JsonResponse
+    {
+        $page = new LengthAwarePaginator(
+            $cached['cards'],
+            $cached['total'],
+            $cached['perPage'],
+            $cached['currentPage'],
+            [
+                'path' => $cached['path'],
+                'query' => $cached['query'],
+            ],
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'html' => view('partials.product-cards', ['products' => $cached['cards']])->render(),
+                'next' => $page->nextPageUrl(),
+            ]);
+        }
+
+        return view($view, [
+            ...$data,
+            'products' => $cached['cards'],
+            'productPage' => $page,
         ]);
     }
 }
