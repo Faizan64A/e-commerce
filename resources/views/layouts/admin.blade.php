@@ -23,6 +23,7 @@
                 ['admin.products.index', 'Products'],
                 ['admin.categories.index', 'Categories'],
                 ['admin.subcategories.index', 'Subcategories'],
+                ['admin.banners.index', 'Promo Banners'],
                 ['admin.suppliers.index', 'Suppliers'],
             ],
             'People' => [

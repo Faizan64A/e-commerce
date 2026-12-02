@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CacheController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -21,6 +22,7 @@ Route::put('announcement', [AnnouncementController::class, 'update'])->name('ann
 Route::resource('suppliers', SupplierController::class);
 Route::resource('categories', CategoryController::class)->except(['show']);
 Route::resource('subcategories', SubcategoryController::class)->except(['show']);
+Route::resource('banners', BannerController::class)->except(['show']);
 Route::resource('products', ProductController::class);
 
 Route::get('orders', [OrderController::class, 'index'])->name('orders.index');

@@ -174,30 +174,60 @@
         </div>
     </section>
 
-    {{-- Product Grid --}}
-    <div id="latest-collection" class="site-container py-12 sm:py-16">
-        <section class="mb-10 flex flex-col items-start justify-between gap-4 border-b border-stone-200/80 pb-6 sm:flex-row sm:items-end">
-            <div>
-                <p class="mb-1.5 text-[11px] font-bold tracking-[0.22em] text-[#B08D57] uppercase">Curated Selection</p>
-                <h2 class="font-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-                    Featured Products
-                </h2>
-            </div>
-            <p class="max-w-md text-sm text-stone-500">
-                Handpicked pieces across apparel, jewelry, and accessories designed for modern living.
-            </p>
-        </section>
+    {{-- Promotional Banners (After Shop by Category) --}}
+    @foreach ($bannersAfterDepartments as $banner)
+        @include('partials.promo-banner', ['banner' => $banner])
+    @endforeach
 
-        <div data-product-grid class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            @forelse ($products as $product)
-                @include('partials.product-card', ['product' => $product])
-            @empty
-                <div class="col-span-full rounded-2xl border border-stone-200 bg-white py-16 text-center text-stone-500">
+    {{-- Category-wise Product Sections --}}
+    <div id="latest-collection" class="divide-y divide-stone-200/70 pb-12 sm:pb-16">
+        @forelse ($categorySections as $section)
+            <section class="site-container py-10 sm:py-14">
+                <div class="mb-7 flex items-center justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <span class="h-8 w-1 shrink-0 rounded-full bg-[#B08D57]"></span>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold tracking-[0.2em] text-[#B08D57] uppercase sm:text-[11px] sm:tracking-[0.22em]">Curated Collection</p>
+                            <h2 class="truncate font-display text-xl font-semibold tracking-tight text-[#141413] sm:text-3xl">
+                                {{ $section['name'] }}
+                            </h2>
+                        </div>
+                    </div>
+
+                    <a
+                        href="{{ route('products.category', $section['slug']) }}"
+                        class="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#141413] px-3.5 py-2 text-[10px] font-semibold tracking-[0.14em] text-[#FAF9F6] uppercase transition duration-300 hover:bg-[#B08D57] hover:text-[#141413] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-[11px] sm:tracking-[0.16em]"
+                    >
+                        <span>View All</span>
+                        <svg class="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 sm:h-3.5 sm:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+                    @foreach ($section['products'] as $product)
+                        @include('partials.product-card', ['product' => $product])
+                    @endforeach
+                </div>
+            </section>
+
+            {{-- Promotional Banners After This Category --}}
+            @foreach ($bannersAfterCategory[$section['id']] ?? [] as $banner)
+                @include('partials.promo-banner', ['banner' => $banner])
+            @endforeach
+        @empty
+            <div class="site-container py-12">
+                <div class="rounded-2xl border border-stone-200 bg-white py-16 text-center text-stone-500">
                     No products found.
                 </div>
-            @endforelse
-            @include('partials.infinite-scroll')
-        </div>
+            </div>
+        @endforelse
+
+        {{-- Bottom Promotional Banners --}}
+        @foreach ($bannersBottom as $banner)
+            @include('partials.promo-banner', ['banner' => $banner])
+        @endforeach
     </div>
 
     {{-- Brand Promise Strip --}}

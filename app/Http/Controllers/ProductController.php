@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -16,18 +17,79 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(Request $request): View|JsonResponse
+    public function index(): View
     {
-        $pageNumber = max(1, $request->integer('page', 1));
-        $key = StorefrontCache::listingKey('home', $pageNumber);
+        $key = StorefrontCache::listingKey('home', 1, 'categorized-v3');
 
-        $cached = Cache::remember($key, now()->addMinutes(30), function () use ($request): array {
-            $paginator = Product::query()->storefront()->orderByDesc('id')->paginate(24);
+        $payload = Cache::remember($key, now()->addMinutes(30), function (): array {
+            $categories = Category::query()
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
 
-            return $this->serializePage($paginator, $request);
+            $categorySections = [];
+            foreach ($categories as $category) {
+                $products = Product::query()
+                    ->storefront()
+                    ->where('category_id', $category->id)
+                    ->orderByDesc('id')
+                    ->limit(8)
+                    ->get();
+
+                if ($products->isEmpty()) {
+                    continue;
+                }
+
+                $categorySections[] = [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => $category->slug,
+                    'products' => Storefront::cards($products),
+                ];
+            }
+
+            $banners = Banner::query()->active()->get();
+
+            $serializeBanner = static fn (Banner $banner): array => [
+                'id' => $banner->id,
+                'title' => $banner->title,
+                'badge' => $banner->badge,
+                'description' => $banner->description,
+                'image' => $banner->image,
+                'button_text' => $banner->button_text,
+                'button_link' => $banner->button_link,
+                'placement' => $banner->placement,
+                'category_id' => $banner->category_id,
+            ];
+
+            $bannersAfterDepartments = $banners
+                ->where('placement', Banner::PLACEMENT_AFTER_DEPARTMENTS)
+                ->map($serializeBanner)
+                ->values()
+                ->all();
+
+            $bannersAfterCategory = $banners
+                ->where('placement', Banner::PLACEMENT_AFTER_CATEGORY)
+                ->groupBy('category_id')
+                ->map(fn ($group) => $group->map($serializeBanner)->values()->all())
+                ->all();
+
+            $bannersBottom = $banners
+                ->where('placement', Banner::PLACEMENT_BOTTOM)
+                ->map($serializeBanner)
+                ->values()
+                ->all();
+
+            return [
+                'categorySections' => $categorySections,
+                'bannersAfterDepartments' => $bannersAfterDepartments,
+                'bannersAfterCategory' => $bannersAfterCategory,
+                'bannersBottom' => $bannersBottom,
+            ];
         });
 
-        return $this->respondWithCachedListing($request, $cached, 'products.index');
+        return view('products.index', $payload);
     }
 
     public function show(string $slug): View
