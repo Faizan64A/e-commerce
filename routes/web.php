@@ -8,12 +8,13 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\SeoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 

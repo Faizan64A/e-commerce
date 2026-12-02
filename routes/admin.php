@@ -18,10 +18,10 @@ Route::get('/', DashboardController::class)->name('dashboard');
 Route::post('cache/clear', CacheController::class)->name('cache.clear');
 Route::put('announcement', [AnnouncementController::class, 'update'])->name('announcement.update');
 
-Route::resource('suppliers', SupplierController::class)->except(['show']);
+Route::resource('suppliers', SupplierController::class);
 Route::resource('categories', CategoryController::class)->except(['show']);
 Route::resource('subcategories', SubcategoryController::class)->except(['show']);
-Route::resource('products', ProductController::class)->except(['show']);
+Route::resource('products', ProductController::class);
 
 Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
 Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');

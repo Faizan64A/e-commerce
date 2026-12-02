@@ -269,11 +269,34 @@ function initProductDetail() {
         return variants.find((variant) => variant.size === selectedSize && variant.color === selectedColor) || preferred || null;
     }
 
+    const galleryStage = document.getElementById('product-gallery-stage');
+    const galleryTrack = document.getElementById('product-gallery-track');
+    const gallerySlides = [...document.querySelectorAll('[data-gallery-slide]')];
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImage = document.getElementById('lightbox-image');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxStage = document.getElementById('lightbox-stage');
+
     function renderImage() {
-        if (! mainImage || images.length === 0) {
+        if (images.length === 0) {
             return;
         }
-        mainImage.src = images[selectedImage];
+        if (galleryTrack) {
+            galleryTrack.style.transitionDuration = '';
+            galleryTrack.style.transform = `translateX(-${selectedImage * 100}%)`;
+        } else if (mainImage) {
+            mainImage.src = images[selectedImage];
+        }
+        if (lightboxImage) {
+            lightboxImage.classList.add('opacity-0', 'scale-95');
+            requestAnimationFrame(() => {
+                lightboxImage.src = gallerySlides[selectedImage]?.src || images[selectedImage];
+                lightboxImage.classList.remove('opacity-0', 'scale-95');
+            });
+        }
+        if (lightboxCounter) {
+            lightboxCounter.textContent = `${selectedImage + 1} / ${images.length}`;
+        }
         thumbs.forEach((thumb, index) => {
             const active = index === selectedImage;
             thumb.classList.toggle('border-[#141413]', active);
@@ -281,6 +304,87 @@ function initProductDetail() {
             thumb.classList.toggle('ring-[#B08D57]/30', active);
             thumb.classList.toggle('border-stone-200', ! active);
         });
+    }
+
+    function prevImage() {
+        if (images.length <= 1) return;
+        selectedImage = selectedImage === 0 ? images.length - 1 : selectedImage - 1;
+        renderImage();
+    }
+
+    function nextImage() {
+        if (images.length <= 1) return;
+        selectedImage = selectedImage === images.length - 1 ? 0 : selectedImage + 1;
+        renderImage();
+    }
+
+    function openLightbox() {
+        if (! lightbox || ! lightboxImage) return;
+        lightboxImage.src = mainImage?.src || images[selectedImage] || '';
+        if (lightboxCounter && images.length > 0) {
+            lightboxCounter.textContent = `${selectedImage + 1} / ${images.length}`;
+        }
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeLightbox() {
+        if (! lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    function attachSwipe(element, onPrev, onNext, onTap, track = null) {
+        if (! element) return;
+        let startX = 0;
+        let startY = 0;
+        let active = false;
+
+        element.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (e.target.closest('button')) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            active = true;
+            if (track && images.length > 1) {
+                track.style.transitionDuration = '0ms';
+            }
+        });
+
+        element.addEventListener('pointermove', (e) => {
+            if (! active || ! track || images.length <= 1) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                track.style.transform = `translateX(calc(-${selectedImage * 100}% + ${dx}px))`;
+            }
+        });
+
+        function endDrag(e) {
+            if (! active) return;
+            active = false;
+            if (track) {
+                track.style.transitionDuration = '';
+            }
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) onNext();
+                else onPrev();
+            } else {
+                if (track) {
+                    track.style.transform = `translateX(-${selectedImage * 100}%)`;
+                }
+                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+                    onTap?.();
+                }
+            }
+        }
+
+        element.addEventListener('pointerup', endDrag);
+        element.addEventListener('pointercancel', endDrag);
     }
 
     function renderSelection() {
@@ -353,19 +457,34 @@ function initProductDetail() {
             buyNow.disabled = stock < 1;
         }
 
-        if (variant?.image && mainImage) {
-            mainImage.src = variant.image;
+        if (variant?.image) {
+            const matchIndex = images.indexOf(variant.image);
+            if (matchIndex !== -1) {
+                selectedImage = matchIndex;
+                renderImage();
+            } else if (gallerySlides[selectedImage]) {
+                gallerySlides[selectedImage].src = variant.image;
+            }
         }
     }
 
-    document.getElementById('prev-image')?.addEventListener('click', () => {
-        selectedImage = selectedImage === 0 ? images.length - 1 : selectedImage - 1;
-        renderImage();
+    document.getElementById('prev-image')?.addEventListener('click', prevImage);
+    document.getElementById('next-image')?.addEventListener('click', nextImage);
+    document.getElementById('open-lightbox')?.addEventListener('click', openLightbox);
+    document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev')?.addEventListener('click', prevImage);
+    document.getElementById('lightbox-next')?.addEventListener('click', nextImage);
+    lightbox?.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
     });
-    document.getElementById('next-image')?.addEventListener('click', () => {
-        selectedImage = selectedImage === images.length - 1 ? 0 : selectedImage + 1;
-        renderImage();
+    document.addEventListener('keydown', (e) => {
+        if (! lightbox || lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') prevImage();
+        if (e.key === 'ArrowRight') nextImage();
     });
+    attachSwipe(galleryStage, prevImage, nextImage, openLightbox, galleryTrack);
+    attachSwipe(lightboxStage, prevImage, nextImage);
     thumbs.forEach((thumb) => {
         thumb.addEventListener('click', () => {
             selectedImage = Number(thumb.dataset.index);
@@ -646,9 +765,75 @@ document.querySelectorAll('[data-social]').forEach((button) => {
     button.addEventListener('click', () => showToast(`${button.dataset.social} login is not connected yet`));
 });
 
+function initSubcategoryMarquee() {
+    const scroller = document.querySelector('[data-subcat-marquee]');
+    if (! scroller) return;
+
+    let paused = false;
+    let resumeTimer = null;
+    let pos = 0;
+
+    function setupClones() {
+        if (scroller.dataset.cloned === '1') return;
+        if (scroller.scrollWidth <= scroller.clientWidth + 2) return;
+
+        const originals = [...scroller.children];
+        originals.forEach((item) => {
+            const clone = item.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            scroller.appendChild(clone);
+        });
+        scroller.dataset.cloned = '1';
+    }
+
+    function pause() {
+        clearTimeout(resumeTimer);
+        paused = true;
+    }
+
+    function resume(delay = 0) {
+        clearTimeout(resumeTimer);
+        if (delay > 0) {
+            resumeTimer = setTimeout(() => {
+                pos = scroller.scrollLeft;
+                paused = false;
+            }, delay);
+        } else {
+            pos = scroller.scrollLeft;
+            paused = false;
+        }
+    }
+
+    scroller.addEventListener('mouseenter', pause);
+    scroller.addEventListener('mouseleave', () => resume());
+    scroller.addEventListener('touchstart', pause, { passive: true });
+    scroller.addEventListener('touchend', () => resume(800), { passive: true });
+    scroller.addEventListener('scroll', () => {
+        if (paused) pos = scroller.scrollLeft;
+    }, { passive: true });
+    window.addEventListener('resize', setupClones);
+
+    setupClones();
+
+    function step() {
+        if (! paused && scroller.dataset.cloned === '1') {
+            pos += 0.5;
+            const half = scroller.scrollWidth / 2;
+            if (pos >= half) {
+                pos -= half;
+            }
+            scroller.scrollLeft = pos;
+        }
+        requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu();
     initCardGalleries();
+    initSubcategoryMarquee();
     initInfiniteScroll();
     initProductDetail();
     initCheckoutPage();

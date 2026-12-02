@@ -7,11 +7,11 @@
         </div>
     @endif
 
-    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+    <div class="site-container py-3">
         <div class="flex items-center gap-3 sm:gap-6">
             @include('partials.logo')
 
-            <form action="{{ route('products.search') }}" method="get" class="relative hidden min-w-0 flex-1 max-w-md md:block">
+            <form action="{{ route('products.search') }}" method="get" class="relative hidden min-w-0 flex-1 max-w-md md:block lg:max-w-xl 2xl:max-w-2xl">
                 <svg class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
                 <input
                     type="search"

@@ -35,11 +35,36 @@ class PageController extends Controller
     {
         return view('pages.legal', [
             'title' => 'Privacy Policy',
-            'intro' => 'How Revecart collects, uses, and protects your information.',
+            'intro' => 'How Revecart collects, uses, stores, and safeguards your personal information when you shop with us.',
+            'updatedAt' => 'November 2026',
             'sections' => [
-                ['heading' => 'Information we collect', 'body' => 'We collect the name, email, phone, and delivery address you provide at checkout or in your profile, plus items stored in your cart and wishlist on this device.'],
-                ['heading' => 'How we use it', 'body' => 'We use this information to process orders, share shipping updates, and improve the store experience. Frontend-only demo data stays in your browser until a backend is connected.'],
-                ['heading' => 'Cookies', 'body' => 'This demo uses local browser storage for cart, wishlist, and guest account details. You can clear it anytime from your browser settings.'],
+                [
+                    'heading' => 'Information We Collect',
+                    'body' => 'When you browse Revecart, create an account, or place an order, we collect only the information needed to deliver a smooth and secure shopping experience.',
+                    'points' => [
+                        'Contact & delivery details: your full name, email address, phone number, street address, city, province, and postal code.',
+                        'Order & transaction history: items purchased, selected sizes/colors, payment method, and order status updates.',
+                        'Account & preference data: saved addresses, wishlist items, and product reviews you choose to submit.',
+                    ],
+                ],
+                [
+                    'heading' => 'How We Use Your Information',
+                    'body' => 'Your data is used strictly to fulfill your orders, communicate important updates, and improve our store.',
+                    'points' => [
+                        'Processing, confirming, and delivering orders across Pakistan.',
+                        'Sending automated order confirmation and status update emails.',
+                        'Responding to customer support inquiries via email, contact forms, or WhatsApp.',
+                        'Preventing fraudulent transactions and maintaining site security.',
+                    ],
+                ],
+                [
+                    'heading' => 'Data Protection & Third-Party Sharing',
+                    'body' => 'We never sell or rent your personal information to third parties. Information is shared only with trusted courier partners and payment providers strictly as required to complete your delivery or payment.',
+                ],
+                [
+                    'heading' => 'Your Rights & Control',
+                    'body' => 'You can view or update your profile details and saved delivery addresses anytime from your account page. To request deletion of your account data or ask privacy questions, contact us at support@revecart.com.',
+                ],
             ],
         ]);
     }
@@ -48,11 +73,34 @@ class PageController extends Controller
     {
         return view('pages.legal', [
             'title' => 'Terms of Service',
-            'intro' => 'The rules for browsing and placing orders on Revecart.',
+            'intro' => 'The terms and conditions governing your use of the Revecart website and every order placed with us.',
+            'updatedAt' => 'November 2026',
             'sections' => [
-                ['heading' => 'Orders', 'body' => 'Prices are shown in PKR. This frontend demo stores orders locally and does not charge a real payment. A live store would confirm stock before accepting an order.'],
-                ['heading' => 'Content', 'body' => 'Product photos and copy on this demo are for design purposes. You may not reuse them commercially without permission.'],
-                ['heading' => 'Changes', 'body' => 'We may update these terms as the store grows. Continued use of the site means you accept the latest version.'],
+                [
+                    'heading' => 'Use of Our Store',
+                    'body' => 'By accessing or purchasing from Revecart, you agree to provide accurate contact and shipping information and to use this website only for lawful personal shopping.',
+                ],
+                [
+                    'heading' => 'Pricing, Stock & Order Acceptance',
+                    'body' => 'All prices on Revecart are listed in Pakistani Rupees (PKR). While we strive to keep stock counts and pricing accurate, we reserve the right to cancel or adjust an order if an item becomes unavailable or contains a pricing error.',
+                    'points' => [
+                        'Supported payment methods include Cash on Delivery (COD), JazzCash, and EasyPaisa.',
+                        'Order confirmation emails are sent automatically once your order is placed.',
+                        'If an order is cancelled before dispatch, any reserved stock is restored.',
+                    ],
+                ],
+                [
+                    'heading' => 'Shipping & Delivery',
+                    'body' => 'We deliver nationwide across Pakistan. Estimated delivery timelines depend on your city and province, and you can track your order status anytime using your Order ID on our Track Order page.',
+                ],
+                [
+                    'heading' => 'Returns & Exchanges',
+                    'body' => 'Eligible unused items with original tags and packaging may be returned or exchanged within our return window as outlined on our Returns & Exchanges page.',
+                ],
+                [
+                    'heading' => 'Intellectual Property & Updates',
+                    'body' => 'All Revecart branding, product photography, descriptions, and site designs belong to Revecart and may not be reproduced commercially without written permission. We may update these terms periodically, and continued use of the site constitutes acceptance of the updated terms.',
+                ],
             ],
         ]);
     }
@@ -61,11 +109,30 @@ class PageController extends Controller
     {
         return view('pages.legal', [
             'title' => 'Cookie Policy',
-            'intro' => 'What this demo stores in your browser and why.',
+            'intro' => 'How Revecart uses cookies and browser storage to keep your shopping bag, session, and preferences working smoothly.',
+            'updatedAt' => 'November 2026',
             'sections' => [
-                ['heading' => 'Essential storage', 'body' => 'Cart items, wishlist IDs, and a guest profile are saved in localStorage so the pages work without a backend.'],
-                ['heading' => 'Analytics', 'body' => 'This demo does not load third-party analytics cookies.'],
-                ['heading' => 'Control', 'body' => 'Clear site data in your browser to reset cart, favorites, and the demo login.'],
+                [
+                    'heading' => 'What Are Cookies?',
+                    'body' => 'Cookies are small text files stored by your browser when you visit a website. They help remember your session, keep items in your shopping bag, and protect forms from unauthorized submissions.',
+                ],
+                [
+                    'heading' => 'Essential Cookies We Use',
+                    'body' => 'Revecart uses essential cookies required for core storefront functionality:',
+                    'points' => [
+                        'Session & authentication cookies: keep you signed in securely as you browse.',
+                        'CSRF security tokens: protect checkout, login, and profile forms against cross-site request forgery.',
+                        'Shopping bag & guest session identifiers: preserve your cart items across page reloads.',
+                    ],
+                ],
+                [
+                    'heading' => 'Managing Your Cookie Preferences',
+                    'body' => 'You can clear or block cookies anytime through your browser settings. Please note that disabling essential cookies may prevent features like the shopping bag, checkout, and account login from working properly.',
+                ],
+                [
+                    'heading' => 'Updates to This Policy',
+                    'body' => 'If we introduce additional preferences or analytics tools in the future, we will update this Cookie Policy accordingly.',
+                ],
             ],
         ]);
     }

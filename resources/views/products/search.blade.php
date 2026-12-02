@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="min-h-[75vh] bg-[#FAF9F6] font-catalog">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div class="site-container py-10 sm:py-14">
         <div class="mb-10 rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8">
             <p class="mb-1.5 text-[11px] font-bold tracking-[0.2em] text-[#B08D57] uppercase">Catalog Search</p>
             <h1 class="font-display text-3xl font-semibold text-[#141413] sm:text-4xl">Search Results</h1>
@@ -25,7 +25,7 @@
             </p>
         </div>
 
-        <div data-product-grid class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div data-product-grid class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             @forelse ($products as $product)
                 @include('partials.product-card', ['product' => $product])
             @empty

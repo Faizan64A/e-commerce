@@ -17,6 +17,12 @@
     --color-obsidian: #141413;
     --color-champagne: #B08D57;
     --color-champagne-dark: #8E6F40;
+
+    --max-width-site: 1800px;
+}
+
+@utility site-container {
+    @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12;
 }
 
 @layer base {
@@ -268,6 +274,23 @@ body.admin-shell .admin-title {
     background: rgba(18, 17, 15, 0.92);
     border-color: rgba(255, 244, 224, 0.08);
     backdrop-filter: blur(16px);
+}
+
+@media (min-width: 1024px) {
+    .admin-frame {
+        padding-left: 17.5rem;
+    }
+
+    .admin-side {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 30;
+        width: 17.5rem;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+    }
 }
 
 .admin-top {

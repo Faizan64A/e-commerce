@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'slug', 'sort_order', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'image', 'sort_order', 'is_active'])]
 class Subcategory extends Model
 {
     /**

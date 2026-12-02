@@ -9,7 +9,7 @@
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(176,141,87,0.28),transparent_50%)]"></div>
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(176,141,87,0.12),transparent_45%)]"></div>
 
-        <div class="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div class="relative site-container py-12 sm:py-16 lg:py-20">
             <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
                 {{-- Hero Copy --}}
                 <div class="lg:col-span-6">
@@ -92,21 +92,8 @@
         </div>
     </section>
 
-    {{-- Category Quick Strip --}}
-    <section class="border-b border-stone-200/70 bg-white/90 backdrop-blur-md">
-        <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
-            <div class="scrollbar-hide flex items-center gap-2.5 overflow-x-auto">
-                <a href="{{ route('products.index') }}" class="shrink-0 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold tracking-wider text-[#FAF9F6] uppercase">All Categories</a>
-                <a href="{{ route('products.category', 'new-arrivals') }}" class="shrink-0 rounded-full border border-stone-200 bg-[#FAF9F6] px-4 py-2 text-xs font-semibold tracking-wider text-stone-700 uppercase transition hover:border-[#B08D57] hover:text-[#141413]">New Arrivals</a>
-                @foreach ($storeCategories ?? [] as $category)
-                    <a href="{{ route('products.category', $category->slug) }}" class="shrink-0 rounded-full border border-stone-200 bg-[#FAF9F6] px-4 py-2 text-xs font-semibold tracking-wider text-stone-700 uppercase transition hover:border-[#B08D57] hover:text-[#141413]">{{ $category->name }}</a>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- Visual Shop by Department --}}
-    <section id="departments" class="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:px-6 sm:pt-18 lg:px-8">
+    <section id="departments" class="site-container pt-14 pb-6 sm:pt-18">
         <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
                 <p class="mb-1.5 text-[11px] font-bold tracking-[0.22em] text-[#B08D57] uppercase">Departments</p>
@@ -127,7 +114,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-5">
                     <h3 class="font-display text-xl font-semibold text-white">Women</h3>
                     <p class="mt-0.5 text-xs text-stone-300">Pret, Lawn &amp; Formals</p>
-                    <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase">
+                    <span class="relative mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D4B483] after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100 group-active:after:scale-x-100 group-focus-visible:after:scale-x-100">
                         Shop Now <span aria-hidden="true">&rarr;</span>
                     </span>
                 </div>
@@ -140,7 +127,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-5">
                     <h3 class="font-display text-xl font-semibold text-white">Men</h3>
                     <p class="mt-0.5 text-xs text-stone-300">Kurtas &amp; Smart Casuals</p>
-                    <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase">
+                    <span class="relative mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D4B483] after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100 group-active:after:scale-x-100 group-focus-visible:after:scale-x-100">
                         Explore <span aria-hidden="true">&rarr;</span>
                     </span>
                 </div>
@@ -153,7 +140,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-5">
                     <h3 class="font-display text-xl font-semibold text-white">Kids</h3>
                     <p class="mt-0.5 text-xs text-stone-300">Comfort &amp; Festive</p>
-                    <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase">
+                    <span class="relative mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D4B483] after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100 group-active:after:scale-x-100 group-focus-visible:after:scale-x-100">
                         Explore <span aria-hidden="true">&rarr;</span>
                     </span>
                 </div>
@@ -166,7 +153,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-5">
                     <h3 class="font-display text-xl font-semibold text-white">Jewelry</h3>
                     <p class="mt-0.5 text-xs text-stone-300">Rings, Earrings &amp; Sets</p>
-                    <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase">
+                    <span class="relative mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D4B483] after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100 group-active:after:scale-x-100 group-focus-visible:after:scale-x-100">
                         Shop Now <span aria-hidden="true">&rarr;</span>
                     </span>
                 </div>
@@ -179,7 +166,7 @@
                 <div class="absolute inset-x-0 bottom-0 p-5">
                     <h3 class="font-display text-xl font-semibold text-white">Accessories</h3>
                     <p class="mt-0.5 text-xs text-stone-300">Bags, Shawls &amp; More</p>
-                    <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase">
+                    <span class="relative mt-3 inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider text-[#D4B483] uppercase after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[#D4B483] after:transition-transform after:duration-300 after:ease-out group-hover:after:scale-x-100 group-active:after:scale-x-100 group-focus-visible:after:scale-x-100">
                         Shop Now <span aria-hidden="true">&rarr;</span>
                     </span>
                 </div>
@@ -188,7 +175,7 @@
     </section>
 
     {{-- Product Grid --}}
-    <div id="latest-collection" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <div id="latest-collection" class="site-container py-12 sm:py-16">
         <section class="mb-10 flex flex-col items-start justify-between gap-4 border-b border-stone-200/80 pb-6 sm:flex-row sm:items-end">
             <div>
                 <p class="mb-1.5 text-[11px] font-bold tracking-[0.22em] text-[#B08D57] uppercase">Curated Selection</p>
@@ -201,7 +188,7 @@
             </p>
         </section>
 
-        <div data-product-grid class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div data-product-grid class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             @forelse ($products as $product)
                 @include('partials.product-card', ['product' => $product])
             @empty
@@ -215,7 +202,7 @@
 
     {{-- Brand Promise Strip --}}
     <!-- <section class="border-t border-stone-200/80 bg-white">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="site-container py-10">
             <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
                 <div class="border-l-2 border-[#B08D57] pl-4">
                     <p class="text-xs font-bold tracking-wider text-[#141413] uppercase">Multi-Category</p>

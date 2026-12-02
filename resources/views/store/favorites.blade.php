@@ -4,13 +4,13 @@
 
 @section('content')
 <div class="min-h-[70vh] bg-[#FAF9F6]">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div class="site-container py-10 sm:py-14">
         <div class="mb-8 rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8">
             <p class="mb-1.5 text-[11px] font-bold tracking-[0.2em] text-[#B08D57] uppercase">Saved Pieces</p>
             <h1 class="font-display text-3xl font-semibold text-[#141413] sm:text-4xl">My Wishlist</h1>
             <p class="mt-1 text-sm text-stone-500"><span id="fav-count-label">{{ count($products) }} {{ count($products) === 1 ? 'item' : 'items' }}</span> in your wishlist</p>
         </div>
-        <div id="favorites-skeleton" class="hidden grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div id="favorites-skeleton" class="hidden grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             @for ($i = 0; $i < 4; $i++)
                 <div class="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/70">
                     <div class="skeleton aspect-[3/4]"></div>
@@ -28,7 +28,7 @@
                 Explore Collection
             </a>
         </div>
-        <div id="favorites-grid" class="{{ count($products) ? 'grid' : 'hidden' }} grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div id="favorites-grid" class="{{ count($products) ? 'grid' : 'hidden' }} grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             @foreach ($products as $product)
                 @include('partials.product-card', ['product' => $product])
             @endforeach

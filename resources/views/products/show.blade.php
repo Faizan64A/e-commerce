@@ -67,7 +67,7 @@
 @endphp
 
 <div class="min-h-screen bg-[#FAF9F6]" data-product-detail data-variants='@json($product['variants'])'>
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+    <div class="site-container py-6 sm:py-10">
         <div class="mb-6 flex min-w-0 items-center gap-2 text-xs text-stone-500 sm:mb-8 sm:text-sm">
             <a href="{{ route('products.index') }}" class="inline-flex shrink-0 items-center font-medium transition hover:text-[#141413]">
                 <svg class="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -81,13 +81,22 @@
             {{-- Gallery --}}
             <div class="space-y-4">
                 <div class="group relative overflow-hidden rounded-2xl border border-stone-200/80 bg-[#F3F1EC] sm:rounded-3xl">
-                    <div class="relative h-80 sm:h-[440px] md:h-[540px]">
-                        <img
-                            id="main-product-image"
-                            src="{{ $product['images'][0] }}"
-                            alt="{{ $product['name'] }}"
-                            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        >
+                    <div id="product-gallery-stage" class="relative h-80 overflow-hidden touch-pan-y select-none sm:h-[440px] md:h-[540px]">
+                        <div id="product-gallery-track" class="flex h-full w-full transition-transform duration-300 ease-out will-change-transform">
+                            @foreach ($product['images'] as $index => $image)
+                                <img
+                                    @if ($index === 0) id="main-product-image" @endif
+                                    src="{{ $image }}"
+                                    alt="{{ $product['name'] }} {{ $index + 1 }}"
+                                    draggable="false"
+                                    data-gallery-slide
+                                    class="h-full w-full shrink-0 cursor-zoom-in object-cover select-none"
+                                >
+                            @endforeach
+                        </div>
+                        <button type="button" id="open-lightbox" aria-label="View full image" class="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#141413] shadow-sm backdrop-blur-xs transition hover:bg-white sm:top-5 sm:right-5 sm:h-10 sm:w-10">
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+                        </button>
                         @if (count($product['images']) > 1)
                             <button type="button" id="prev-image" class="absolute top-1/2 left-3 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#141413] shadow-sm backdrop-blur-xs transition hover:bg-white sm:left-4 sm:h-11 sm:w-11">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
@@ -245,22 +254,67 @@
                             <h4 class="font-display text-2xl font-semibold text-[#141413]">Customer Reviews</h4>
                         </div>
                         @auth
-                            <form method="POST" action="{{ route('reviews.store', $product['id']) }}" class="space-y-3 rounded-2xl border border-stone-200 bg-[#FAF9F6] p-5">
-                                @csrf
-                                @include('partials.alerts')
-                                <div class="grid gap-3 sm:grid-cols-[140px_1fr]">
-                                    <select name="rating" required class="rounded-xl border border-stone-200 bg-white px-3 py-3 text-sm">
-                                        <option value="">Rating</option>
-                                        @for ($star = 5; $star >= 1; $star--)
-                                            <option value="{{ $star }}" @selected((int) old('rating') === $star)>{{ $star }} star{{ $star > 1 ? 's' : '' }}</option>
-                                        @endfor
-                                    </select>
-                                    <textarea name="comment" required rows="3" placeholder="How was the fabric, fit, and finish?" class="rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm">{{ old('comment') }}</textarea>
+                            @if ($canReview ?? false)
+                                @php $initialRating = (int) old('rating', 5); @endphp
+                                <form method="POST" action="{{ route('reviews.store', $product['id']) }}" class="space-y-4 rounded-2xl border border-stone-200 bg-[#FAF9F6] p-5" data-star-rating-form>
+                                    @csrf
+                                    @include('partials.alerts')
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <span class="text-xs font-bold tracking-[0.14em] text-[#141413] uppercase">Your Rating</span>
+                                        <div class="flex items-center gap-1.5" data-star-picker>
+                                            <input type="hidden" name="rating" value="{{ $initialRating }}" data-star-input>
+                                            @for ($star = 1; $star <= 5; $star++)
+                                                <button
+                                                    type="button"
+                                                    data-star-value="{{ $star }}"
+                                                    aria-label="Rate {{ $star }} out of 5 stars"
+                                                    class="cursor-pointer p-0.5 transition-transform duration-150 hover:scale-110 {{ $star <= $initialRating ? 'text-[#B08D57]' : 'text-stone-300' }}"
+                                                >
+                                                    <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                                </button>
+                                            @endfor
+                                            <span class="ml-2 text-xs font-semibold text-stone-500" data-star-label>{{ $initialRating }} / 5</span>
+                                        </div>
+                                    </div>
+                                    <textarea name="comment" required rows="3" placeholder="How was the quality, fit, and finish?" class="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#B08D57]">{{ old('comment') }}</textarea>
+                                    <button type="submit" class="rounded-full bg-[#141413] px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#B08D57]">Publish Review</button>
+                                </form>
+                                <script>
+                                    document.querySelectorAll('[data-star-picker]').forEach((picker) => {
+                                        const input = picker.querySelector('[data-star-input]');
+                                        const label = picker.querySelector('[data-star-label]');
+                                        const buttons = picker.querySelectorAll('[data-star-value]');
+
+                                        const paint = (val) => {
+                                            buttons.forEach((btn) => {
+                                                const active = Number(btn.dataset.starValue) <= val;
+                                                btn.classList.toggle('text-[#B08D57]', active);
+                                                btn.classList.toggle('text-stone-300', !active);
+                                            });
+                                            if (label) label.textContent = `${val} / 5`;
+                                        };
+
+                                        buttons.forEach((btn) => {
+                                            const val = Number(btn.dataset.starValue);
+                                            btn.addEventListener('mouseenter', () => paint(val));
+                                            btn.addEventListener('click', () => {
+                                                if (input) input.value = String(val);
+                                                paint(val);
+                                            });
+                                        });
+
+                                        picker.addEventListener('mouseleave', () => {
+                                            paint(Number(input?.value || 5));
+                                        });
+                                    });
+                                </script>
+                            @else
+                                <div class="rounded-2xl border border-stone-200 bg-[#FAF9F6] px-5 py-4 text-sm text-stone-600">
+                                    Only customers whose order has been delivered can write a review for this product.
                                 </div>
-                                <button type="submit" class="rounded-full bg-[#141413] px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#2A2927]">Publish Review</button>
-                            </form>
+                            @endif
                         @else
-                            <p class="text-sm text-stone-500"><a href="{{ route('login') }}" class="font-semibold text-[#141413] underline decoration-[#B08D57] underline-offset-4">Sign in</a> to write a review. Guests can still order without an account.</p>
+                            <p class="text-sm text-stone-500"><a href="{{ route('login') }}" class="font-semibold text-[#141413] underline decoration-[#B08D57] underline-offset-4">Sign in</a> to write a review (available once your order is delivered).</p>
                         @endauth
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             @foreach ($reviews as $review)
@@ -294,12 +348,35 @@
         {{-- Related Products --}}
         <div class="mt-16">
             <h3 class="mb-8 text-center font-display text-2xl font-semibold text-[#141413] sm:text-3xl">You May Also Like</h3>
-            <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3">
+            <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 @foreach ($relatedProducts as $related)
                     @include('partials.product-card', ['product' => $related])
                 @endforeach
             </div>
         </div>
     </div>
+</div>
+
+{{-- Fullscreen Image Lightbox --}}
+<div id="image-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/95 p-4 backdrop-blur-sm select-none" role="dialog" aria-modal="true" aria-label="Product image preview">
+    <button type="button" id="lightbox-close" aria-label="Close full image" class="absolute top-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:top-6 sm:right-6">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+    @if (count($product['images']) > 1)
+        <button type="button" id="lightbox-prev" aria-label="Previous image" class="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6 sm:h-12 sm:w-12">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" id="lightbox-next" aria-label="Next image" class="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6 sm:h-12 sm:w-12">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+    @endif
+    <div id="lightbox-stage" class="flex max-h-[88vh] max-w-[92vw] touch-pan-y items-center justify-center">
+        <img id="lightbox-image" src="{{ $product['images'][0] }}" alt="{{ $product['name'] }}" draggable="false" class="max-h-[88vh] max-w-[92vw] rounded-xl object-contain transition-all duration-200 ease-out select-none">
+    </div>
+    @if (count($product['images']) > 1)
+        <div id="lightbox-counter" class="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wider text-white">
+            1 / {{ count($product['images']) }}
+        </div>
+    @endif
 </div>
 @endsection

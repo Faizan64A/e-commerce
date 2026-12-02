@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="min-h-[70vh] bg-[#FAF9F6]">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div class="site-container py-10 sm:py-14">
         <div class="mb-10 text-center">
             <p class="mb-2 text-[11px] font-bold tracking-[0.2em] text-[#B08D57] uppercase">Revecart Atelier</p>
             <h2 class="font-display text-3xl font-semibold text-[#141413] sm:text-4xl">Your Shopping Bag</h2>

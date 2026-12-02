@@ -14,7 +14,7 @@
         $currentIdx = array_search($order->status, $stepKeys, true);
     @endphp
 
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <div class="site-container py-10 sm:py-12">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition hover:text-[#141413]">

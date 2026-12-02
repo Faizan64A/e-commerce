@@ -27,7 +27,8 @@
                     <td class="px-5 py-4 text-stone-600">{{ $supplier->phone ?: $supplier->email }}</td>
                     <td class="px-5 py-4">{{ $supplier->products_count }}</td>
                     <td class="px-5 py-4 text-right">
-                        <a href="{{ route('admin.suppliers.edit', $supplier) }}" class="font-semibold text-[#B08D57]">Edit</a>
+                        <a href="{{ route('admin.suppliers.show', $supplier) }}" class="font-semibold text-stone-700">View</a>
+                        <a href="{{ route('admin.suppliers.edit', $supplier) }}" class="ml-3 font-semibold text-[#B08D57]">Edit</a>
                     </td>
                 </tr>
             @endforeach

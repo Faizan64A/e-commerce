@@ -3,7 +3,7 @@
 @endphp
 
 <section class="border-b border-stone-200/80 bg-[#141413] text-[#FAF9F6]">
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <div class="site-container py-10 sm:py-12">
         <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
                 <p class="mb-2 text-[11px] font-bold tracking-[0.22em] text-[#B08D57] uppercase">Member Account</p>

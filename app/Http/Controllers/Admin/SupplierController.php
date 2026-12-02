@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Supplier;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,6 +28,21 @@ class SupplierController extends Controller
         Supplier::query()->create($this->validated($request));
 
         return redirect()->route('admin.suppliers.index')->with('status', 'Supplier saved.');
+    }
+
+    public function show(Supplier $supplier): View
+    {
+        $products = Product::query()
+            ->where('supplier_id', $supplier->id)
+            ->with(['category', 'subcategory'])
+            ->withSum('variants', 'stock')
+            ->latest()
+            ->paginate(12);
+
+        return view('admin.suppliers.show', [
+            'supplier' => $supplier,
+            'products' => $products,
+        ]);
     }
 
     public function edit(Supplier $supplier): View

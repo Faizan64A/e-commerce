@@ -22,6 +22,11 @@
 @endphp
 
 @section('content')
+@if ($product->exists)
+    <div class="mb-5 flex justify-end">
+        <a href="{{ route('admin.products.show', $product) }}" class="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-[#141413] uppercase">View product</a>
+    </div>
+@endif
 <form method="POST" enctype="multipart/form-data" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="space-y-6">
     @csrf
     @if ($product->exists) @method('PUT') @endif

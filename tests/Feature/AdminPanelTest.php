@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -34,6 +38,56 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('suppliers', [
             'shop_name' => 'Ruh Atelier House',
         ]);
+    }
+
+    public function test_admin_can_view_a_product_and_supplier(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $supplier = Supplier::query()->create([
+            'name' => 'Hira Noor',
+            'shop_name' => 'Ruh Atelier House',
+            'phone' => '03001112233',
+            'contact_address' => 'Gulberg III, Lahore',
+            'city' => 'Lahore',
+            'notes' => 'Net 15 contract.',
+            'is_active' => true,
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Women',
+            'slug' => 'women',
+        ]);
+        $product = Product::query()->create([
+            'supplier_id' => $supplier->id,
+            'category_id' => $category->id,
+            'name' => 'Ivory Lawn Kurta',
+            'slug' => 'ivory-lawn-kurta',
+            'description' => 'Soft lawn kurta.',
+            'price' => 4500,
+            'is_active' => true,
+        ]);
+        ProductVariant::query()->create([
+            'product_id' => $product->id,
+            'sku' => 'RC-IVORY-S',
+            'size' => 'S',
+            'color' => 'Ivory',
+            'stock' => 4,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.show', $product))
+            ->assertOk()
+            ->assertSee('Ivory Lawn Kurta')
+            ->assertSee('RC-IVORY-S')
+            ->assertSee('Ruh Atelier House');
+
+        $this->actingAs($admin)
+            ->get(route('admin.suppliers.show', $supplier))
+            ->assertOk()
+            ->assertSee('Net 15 contract.')
+            ->assertSee('Ivory Lawn Kurta')
+            ->assertSee('03001112233');
     }
 
     public function test_admin_can_search_and_filter_orders(): void

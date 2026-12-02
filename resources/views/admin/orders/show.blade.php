@@ -19,7 +19,9 @@
                 <div>
                     <p class="font-semibold">{{ $item->product_name }}</p>
                     <p class="text-sm text-stone-500">{{ $item->size }} / {{ $item->color }} · {{ $item->sku }}</p>
-                    <p class="text-xs text-stone-400">{{ $item->supplier?->shop_name }}</p>
+                    @if ($item->supplier)
+                        <a href="{{ route('admin.suppliers.show', $item->supplier) }}" class="mt-1 inline-block text-xs font-semibold text-[#B08D57]">{{ $item->supplier->shop_name }}</a>
+                    @endif
                 </div>
                 <p class="text-sm font-semibold">{{ $item->quantity }} × ₨{{ number_format($item->unit_price) }}</p>
             </div>
@@ -61,4 +63,51 @@
         </form>
     </div>
 </div>
+
+@php
+    $suppliers = $order->items->map(fn ($item) => $item->supplier)->filter()->unique('id')->values();
+@endphp
+<section class="mt-6 rounded-3xl border border-stone-200/80 bg-white p-6">
+    <h2 class="font-display text-xl font-semibold">Suppliers</h2>
+    @if ($suppliers->isEmpty())
+        <p class="mt-3 text-sm text-stone-500">No supplier is attached to these items.</p>
+    @else
+        <div class="mt-4 grid gap-4 lg:grid-cols-2">
+            @foreach ($suppliers as $supplier)
+                @php
+                    $supplierItems = $order->items->where('supplier_id', $supplier->id);
+                @endphp
+                <article class="rounded-2xl border border-stone-100 bg-[#FAF9F6] p-5 text-sm">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <a href="{{ route('admin.suppliers.show', $supplier) }}" class="font-display text-lg font-semibold text-[#141413] hover:text-[#B08D57]">{{ $supplier->shop_name }}</a>
+                            <p class="text-stone-500">{{ $supplier->name }}</p>
+                        </div>
+                        <span class="rounded-full px-3 py-1 text-[11px] font-semibold tracking-wider uppercase {{ $supplier->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-200 text-stone-500' }}">{{ $supplier->is_active ? 'Active' : 'Inactive' }}</span>
+                    </div>
+                    <dl class="mt-4 space-y-2">
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-stone-400">Phone</dt>
+                            <dd class="font-semibold">{{ $supplier->phone ?: '—' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-stone-400">Email</dt>
+                            <dd>{{ $supplier->email ?: '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-stone-400">Address</dt>
+                            <dd class="mt-1 text-stone-700">{{ $supplier->contact_address }}@if ($supplier->city), {{ $supplier->city }}@endif</dd>
+                        </div>
+                    </dl>
+                    <p class="mt-4 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">In this order</p>
+                    <ul class="mt-2 space-y-1 text-stone-700">
+                        @foreach ($supplierItems as $supplierItem)
+                            <li>{{ $supplierItem->product_name }} · {{ $supplierItem->quantity }}</li>
+                        @endforeach
+                    </ul>
+                </article>
+            @endforeach
+        </div>
+    @endif
+</section>
 @endsection

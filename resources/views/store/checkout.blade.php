@@ -4,14 +4,14 @@
 
 @section('content')
 <div class="min-h-screen bg-[#FAF9F6]">
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div class="site-container py-8 sm:py-12">
         <div class="mb-8 text-center sm:mb-12">
             <p class="mb-2 text-[11px] font-bold tracking-[0.2em] text-[#B08D57] uppercase">Secure Order</p>
             <h1 class="font-display text-3xl font-semibold text-[#141413] sm:text-4xl">Checkout</h1>
             <p class="mt-1.5 text-sm text-stone-500">Complete your delivery and payment details</p>
         </div>
 
-        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 xl:grid-cols-3">
+        <div class="mx-auto grid max-w-site grid-cols-1 gap-8 xl:grid-cols-3">
             <div class="space-y-8 xl:col-span-2">
                 <div class="rounded-3xl border border-stone-200/80 bg-white">
                     <div class="rounded-t-3xl border-b border-stone-100 bg-[#141413] px-6 py-5 text-[#FAF9F6]">
@@ -129,14 +129,14 @@
                             <input type="radio" name="payment" value="cash-on-delivery" checked class="h-4 w-4 accent-[#141413]">
                             <span class="text-sm font-semibold text-[#141413]">Cash on Delivery</span>
                         </label>
-                        <label class="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-400">
+                        <!-- <label class="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-400">
                             <input type="radio" name="payment" value="jazzcash" class="h-4 w-4 accent-[#141413]">
                             <span class="text-sm font-semibold text-[#141413]">JazzCash</span>
                         </label>
                         <label class="flex cursor-pointer items-center gap-3.5 rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-400">
                             <input type="radio" name="payment" value="easypaisa" class="h-4 w-4 accent-[#141413]">
                             <span class="text-sm font-semibold text-[#141413]">EasyPaisa</span>
-                        </label>
+                        </label> -->
                     </div>
                 </div>
 

@@ -68,6 +68,23 @@ class ProductController extends Controller
         return redirect()->route('admin.products.edit', $product)->with('status', 'Product saved.');
     }
 
+    public function show(Product $product): View
+    {
+        $product->load([
+            'supplier',
+            'category',
+            'subcategory',
+            'variants',
+            'images',
+            'reviews.user',
+        ]);
+
+        return view('admin.products.show', [
+            'product' => $product,
+            'stock' => (int) $product->variants->sum('stock'),
+        ]);
+    }
+
     public function edit(Product $product): View
     {
         $product->load(['variants', 'images']);

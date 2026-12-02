@@ -8,6 +8,7 @@ use App\Models\Subcategory;
 use App\Support\StorefrontCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -74,8 +75,18 @@ class SubcategoryController extends Controller
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('subcategories', 'slug')->ignore($subcategory?->id)],
+            'image_file' => ['nullable', 'image', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        if ($request->hasFile('image_file')) {
+            $path = $request->file('image_file')->store('subcategories', 'r2');
+            $data['image'] = Storage::disk('r2')->url($path);
+        } elseif ($subcategory) {
+            $data['image'] = $subcategory->image;
+        }
+
+        unset($data['image_file']);
 
         $data['slug'] = $data['slug'] !== null && $data['slug'] !== ''
             ? Str::slug($data['slug'])

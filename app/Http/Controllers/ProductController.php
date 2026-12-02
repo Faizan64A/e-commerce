@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Subcategory;
 use App\Support\Storefront;
@@ -56,7 +57,17 @@ class ProductController extends Controller
             ];
         });
 
-        return view('products.show', $payload);
+        $canReview = auth()->check() && OrderItem::query()
+            ->where('product_id', $payload['product']['id'])
+            ->whereHas('order', fn ($query) => $query
+                ->where('user_id', auth()->id())
+                ->where('status', 'delivered'))
+            ->exists();
+
+        return view('products.show', [
+            ...$payload,
+            'canReview' => $canReview,
+        ]);
     }
 
     public function search(Request $request): View|JsonResponse
@@ -127,6 +138,7 @@ class ProductController extends Controller
                         'subcategories' => $subcategories->map(fn (Subcategory $sub): array => [
                             'slug' => $sub->slug,
                             'name' => $sub->name,
+                            'image' => $sub->image,
                         ])->all(),
                         'activeSub' => $active?->slug,
                     ],

@@ -4,6 +4,11 @@
 @section('heading', $supplier->exists ? 'Edit supplier' : 'New supplier')
 
 @section('content')
+@if ($supplier->exists)
+    <div class="mb-5 flex max-w-3xl justify-end">
+        <a href="{{ route('admin.suppliers.show', $supplier) }}" class="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-[#141413] uppercase">View supplier</a>
+    </div>
+@endif
 <form method="POST" action="{{ $supplier->exists ? route('admin.suppliers.update', $supplier) : route('admin.suppliers.store') }}" class="max-w-3xl space-y-4 rounded-3xl border border-stone-200/80 bg-white p-6">
     @csrf
     @if ($supplier->exists) @method('PUT') @endif

@@ -32,8 +32,8 @@
             ],
         ];
     @endphp
-    <div class="lg:grid lg:grid-cols-[17.5rem_1fr]">
-        <aside class="admin-side flex flex-col border-b lg:min-h-dvh lg:border-r lg:border-b-0">
+    <div class="admin-frame">
+        <aside class="admin-side flex flex-col border-b lg:h-dvh lg:max-h-dvh lg:border-r lg:border-b-0">
             <div class="flex items-center justify-between px-5 py-5">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                     <span class="admin-mark">R</span>
@@ -44,7 +44,7 @@
                 </a>
                 <a href="{{ route('products.index') }}" class="text-[11px] font-semibold tracking-[0.16em] text-[#e4c48a] uppercase">Store</a>
             </div>
-            <nav class="space-y-5 px-3 pb-4 lg:flex-1">
+            <nav class="space-y-5 px-3 pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 @foreach ($navGroups as $group => $links)
                     <div>
                         <p class="px-3 pb-2 text-[10px] font-semibold tracking-[0.2em] text-[#8d8374] uppercase">{{ $group }}</p>
@@ -59,7 +59,7 @@
                     </div>
                 @endforeach
             </nav>
-            <div class="mx-3 mb-4 rounded-2xl border border-white/8 bg-white/4 p-3">
+            <div class="mx-3 mb-4 shrink-0 rounded-2xl border border-white/8 bg-white/4 p-3">
                 <div class="flex items-center gap-3">
                     <span class="admin-avatar">{{ $adminInitials }}</span>
                     <div class="min-w-0">

@@ -33,4 +33,23 @@ class OrderController extends Controller
             'order' => $order,
         ]);
     }
+
+    public function track(Request $request): View
+    {
+        $orderNumber = strtoupper(trim($request->string('order_number')->toString()));
+        $order = null;
+
+        if ($orderNumber !== '') {
+            $order = Order::query()
+                ->with(['items.product.images'])
+                ->where('order_number', $orderNumber)
+                ->first();
+        }
+
+        return view('store.track-order', [
+            'orderNumber' => $orderNumber,
+            'order' => $order,
+            'searched' => $orderNumber !== '',
+        ]);
+    }
 }

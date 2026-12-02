@@ -6,7 +6,7 @@
 <div class="min-h-screen bg-[#FAF9F6] font-catalog">
     @include('partials.account-nav', ['user' => $user, 'activeTab' => 'orders'])
 
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <div class="site-container py-10 sm:py-12">
         <div class="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
                 <p class="text-[11px] font-bold tracking-[0.2em] text-[#B08D57] uppercase">Order History</p>
