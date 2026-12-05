@@ -19,14 +19,20 @@ class HomeCategoryBannerTest extends TestCase
         $women = Category::query()->create([
             'name' => 'Women',
             'slug' => 'women',
+            'tagline' => 'Pret, Lawn & Formals',
             'sort_order' => 1,
+            'show_on_home' => true,
+            'home_sort_order' => 1,
             'is_active' => true,
         ]);
 
         $men = Category::query()->create([
             'name' => 'Men',
             'slug' => 'men',
+            'tagline' => 'Kurtas & Smart Casuals',
             'sort_order' => 2,
+            'show_on_home' => true,
+            'home_sort_order' => 2,
             'is_active' => true,
         ]);
 
@@ -78,7 +84,77 @@ class HomeCategoryBannerTest extends TestCase
             ->assertSee('Eid Festive Promo')
             ->assertSee('View All')
             ->assertSee('/category/women')
-            ->assertSee('/category/men');
+            ->assertSee('/category/men')
+            ->assertSee('Shop by Category')
+            ->assertSee('Pret, Lawn & Formals')
+            ->assertSee('Kurtas & Smart Casuals');
+    }
+
+    public function test_homepage_departments_respect_admin_selection_and_order(): void
+    {
+        Category::query()->create([
+            'name' => 'Kids',
+            'slug' => 'kids',
+            'show_on_home' => false,
+            'home_sort_order' => 1,
+            'is_active' => true,
+        ]);
+        Category::query()->create([
+            'name' => 'Jewelry',
+            'slug' => 'jewelry',
+            'show_on_home' => true,
+            'home_sort_order' => 2,
+            'is_active' => true,
+        ]);
+        Category::query()->create([
+            'name' => 'Accessories',
+            'slug' => 'accessories',
+            'show_on_home' => true,
+            'home_sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Accessories', $html);
+        $this->assertStringContainsString('Jewelry', $html);
+        $this->assertTrue(strpos($html, 'Accessories') < strpos($html, 'Jewelry'));
+        $this->assertStringNotContainsString('href="'.route('products.category', 'kids').'"', $html);
+    }
+
+    public function test_admin_cannot_pin_more_than_five_homepage_categories(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        for ($i = 1; $i <= 5; $i++) {
+            Category::query()->create([
+                'name' => 'Cat '.$i,
+                'slug' => 'cat-'.$i,
+                'show_on_home' => true,
+                'home_sort_order' => $i,
+                'is_active' => true,
+            ]);
+        }
+
+        $extra = Category::query()->create([
+            'name' => 'Extra',
+            'slug' => 'extra',
+            'show_on_home' => false,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.categories.edit', $extra))
+            ->put(route('admin.categories.update', $extra), [
+                'name' => 'Extra',
+                'slug' => 'extra',
+                'show_on_home' => '1',
+                'home_sort_order' => 6,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.categories.edit', $extra))
+            ->assertSessionHasErrors('show_on_home');
     }
 
     public function test_admin_can_create_and_update_promotional_banner(): void

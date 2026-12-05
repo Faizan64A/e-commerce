@@ -1,5 +1,6 @@
 @php
     $shipping = \App\Support\Pricing::shipping($subtotal);
+    $freeThreshold = \App\Support\Pricing::freeShippingThreshold();
     $total = $subtotal + $shipping;
 @endphp
 
@@ -18,8 +19,8 @@
     <span class="text-stone-500">Shipping</span>
     <span>{{ $shipping === 0 ? 'Free' : '₨'.number_format($shipping) }}</span>
 </div>
-@if ($subtotal > 0 && $shipping > 0)
-    <p class="text-xs text-stone-500">Add ₨{{ number_format(\App\Support\Pricing::FREE_SHIPPING_THRESHOLD - $subtotal) }} more for complimentary shipping.</p>
+@if ($subtotal > 0 && $shipping > 0 && $freeThreshold > $subtotal)
+    <p class="text-xs text-stone-500">Add ₨{{ number_format($freeThreshold - $subtotal) }} more for complimentary shipping.</p>
 @endif
 <div class="flex justify-between border-t border-stone-200 pt-4 text-xl font-bold text-[#141413]">
     <span>Total</span>

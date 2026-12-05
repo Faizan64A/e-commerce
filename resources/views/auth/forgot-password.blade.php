@@ -18,7 +18,7 @@
     <h1 class="font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">Forgot password?</h1>
     <p class="mt-1.5 mb-6 text-sm text-stone-500">Enter your account email and we will send you a secure reset link.</p>
 
-    <form id="forgot-form" method="POST" action="{{ route('password.email') }}" class="space-y-4">
+    <form id="forgot-form" method="POST" action="{{ route('password.email') }}" data-recaptcha-action="forgot_password" class="space-y-4">
         @csrf
         @include('partials.alerts')
 
@@ -42,6 +42,8 @@
                 >
             </div>
         </div>
+
+        @include('partials.recaptcha')
 
         <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] py-3.5 text-xs font-bold tracking-[0.16em] text-[#FAF9F6] uppercase shadow-lg shadow-stone-900/10 transition hover:bg-[#2A2927] active:scale-[0.99]">
             <span>Send Reset Link</span>

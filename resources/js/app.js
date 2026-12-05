@@ -620,6 +620,10 @@ function initCheckoutPage() {
         payload.payment = payment;
 
         withButtonLoading(button, async () => {
+            if (typeof window.executeRecaptcha === 'function') {
+                payload['g-recaptcha-response'] = await window.executeRecaptcha('checkout');
+            }
+
             document.getElementById('checkout-items')?.classList.add('hidden');
             document.getElementById('checkout-skeleton')?.classList.remove('hidden');
             try {
@@ -830,11 +834,144 @@ function initSubcategoryMarquee() {
     requestAnimationFrame(step);
 }
 
+function bindPressFeedback() {
+    const selector = 'button, a[href], [role="button"], summary, select, label';
+    const presses = new Map();
+
+    const controlFrom = (event) => {
+        const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (! origin) {
+            return null;
+        }
+
+        const field = origin.closest('input, textarea');
+        if (field && ! field.matches('input[type="submit"], input[type="button"], input[type="reset"], input[type="checkbox"], input[type="radio"]')) {
+            return null;
+        }
+
+        const target = origin.closest(selector);
+
+        if (! target || target.matches(':disabled') || target.getAttribute('aria-disabled') === 'true' || target.classList.contains('btn-loading')) {
+            return null;
+        }
+
+        return target;
+    };
+
+    const release = (target, state) => {
+        if (! presses.has(target) || presses.get(target) !== state) {
+            return;
+        }
+
+        presses.delete(target);
+        target.classList.remove('is-pressed');
+    };
+
+    document.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) {
+            return;
+        }
+
+        const target = controlFrom(event);
+        if (! target) {
+            return;
+        }
+
+        const state = { at: Date.now(), x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+        presses.set(target, state);
+        target.classList.remove('is-pressed');
+        void target.offsetWidth;
+        target.classList.add('is-pressed');
+        window.setTimeout(() => release(target, state), 320);
+    }, true);
+
+    document.addEventListener('pointermove', (event) => {
+        presses.forEach((state, target) => {
+            if (state.pointerId !== event.pointerId) {
+                return;
+            }
+
+            if (Math.hypot(event.clientX - state.x, event.clientY - state.y) > 10) {
+                presses.delete(target);
+                target.classList.remove('is-pressed');
+            }
+        });
+    }, true);
+
+    document.addEventListener('pointercancel', (event) => {
+        presses.forEach((state, target) => {
+            if (state.pointerId === event.pointerId) {
+                presses.delete(target);
+                target.classList.remove('is-pressed');
+            }
+        });
+    }, true);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.repeat || (event.key !== 'Enter' && event.key !== ' ' && event.code !== 'Space')) {
+            return;
+        }
+
+        const target = controlFrom(event);
+        if (! target || (target.matches('a[href], summary, select, label') && event.key === ' ')) {
+            return;
+        }
+
+        target.classList.remove('is-pressed');
+        void target.offsetWidth;
+        target.classList.add('is-pressed');
+        window.setTimeout(() => target.classList.remove('is-pressed'), 280);
+    }, true);
+}
+
+bindPressFeedback();
+
+function initBlogLoadMore() {
+    const button = document.querySelector('[data-blog-more]');
+    const grid = document.querySelector('[data-blog-grid]');
+
+    if (! button || ! grid) {
+        return;
+    }
+
+    button.addEventListener('click', () => {
+        withButtonLoading(button, async () => {
+            const next = button.dataset.blogMore;
+
+            if (! next) {
+                return;
+            }
+
+            const nextUrl = new URL(next, window.location.origin);
+            const response = await fetch(`${nextUrl.pathname}${nextUrl.search}`, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (! response.ok) {
+                throw new Error('Could not load more posts.');
+            }
+
+            const data = await response.json();
+            grid.insertAdjacentHTML('beforeend', data.html || '');
+
+            if (data.next) {
+                button.dataset.blogMore = data.next;
+            } else {
+                button.remove();
+            }
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu();
     initCardGalleries();
     initSubcategoryMarquee();
     initInfiniteScroll();
+    initBlogLoadMore();
     initProductDetail();
     initCheckoutPage();
 });

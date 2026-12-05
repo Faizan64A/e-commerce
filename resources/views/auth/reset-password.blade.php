@@ -18,7 +18,7 @@
     <h1 class="font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">Choose a new password</h1>
     <p class="mt-1.5 mb-6 text-sm text-stone-500">Use at least 8 characters. This replaces your current password.</p>
 
-    <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+    <form method="POST" action="{{ route('password.update') }}" data-recaptcha-action="reset_password" class="space-y-4">
         @csrf
         @include('partials.alerts')
         <input type="hidden" name="token" value="{{ $token }}">
@@ -105,6 +105,8 @@
             </div>
             <p data-password-match-hint class="mt-1.5 hidden text-xs font-medium"></p>
         </div>
+
+        @include('partials.recaptcha')
 
         <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] py-3.5 text-xs font-bold tracking-[0.16em] text-[#FAF9F6] uppercase shadow-lg shadow-stone-900/10 transition hover:bg-[#2A2927] active:scale-[0.99]">
             <span>Update Password</span>

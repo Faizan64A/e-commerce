@@ -2,7 +2,7 @@
 
 @section('title', $mode === 'login' ? 'Sign In — RUHZA' : 'Create Account — RUHZA')
 @section('panel_badge', $mode === 'login' ? 'Member Sign In' : 'Join RUHZA')
-@section('panel_title', $mode === 'login' ? 'Welcome back to effortless curation.' : 'Create your personal RUHZA account.')
+@section('panel_title', $mode === 'login' ? 'Welcome back to effortless curation.' : 'Create your personal Revecart account.')
 @section('panel_desc', $mode === 'login' ? 'Sign in to view your order history, manage saved favorites, and enjoy faster checkout.' : 'Unlock saved wishlists, seamless multi-category shopping, and early access to new drops.')
 
 @section('content')
@@ -29,7 +29,7 @@
         </a>
     </div>
 
-    <form id="auth-form" method="POST" action="{{ $mode === 'login' ? route('login') : route('register') }}" class="space-y-4">
+    <form id="auth-form" method="POST" action="{{ $mode === 'login' ? route('login') : route('register') }}" data-recaptcha-action="{{ $mode === 'login' ? 'login' : 'register' }}" class="space-y-4">
         @csrf
         @include('partials.alerts')
 
@@ -151,6 +151,8 @@
                 <span class="text-xs font-medium text-stone-600">Keep me signed in on this device</span>
             </label>
         @endif
+
+        @include('partials.recaptcha')
 
         <button type="submit" class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] py-3.5 text-xs font-bold tracking-[0.16em] text-[#FAF9F6] uppercase shadow-lg shadow-stone-900/10 transition hover:bg-[#2A2927] active:scale-[0.99]">
             <span>{{ $mode === 'login' ? 'Sign In' : 'Create Account' }}</span>

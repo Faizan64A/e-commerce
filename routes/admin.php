@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\CacheController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SeoController;
+use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\SubcategoryController;
 use App\Http\Controllers\Admin\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,8 @@ Route::resource('suppliers', SupplierController::class);
 Route::resource('categories', CategoryController::class)->except(['show']);
 Route::resource('subcategories', SubcategoryController::class)->except(['show']);
 Route::resource('banners', BannerController::class)->except(['show']);
+Route::post('blog/upload', [BlogController::class, 'upload'])->name('blog.upload');
+Route::resource('blog', BlogController::class)->except(['show'])->parameters(['blog' => 'post']);
 Route::resource('products', ProductController::class);
 
 Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
@@ -41,3 +45,6 @@ Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name
 
 Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
 Route::post('seo/generate', [SeoController::class, 'generate'])->name('seo.generate');
+
+Route::get('shipping', [ShippingController::class, 'index'])->name('shipping.index');
+Route::put('shipping', [ShippingController::class, 'update'])->name('shipping.update');

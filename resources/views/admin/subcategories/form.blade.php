@@ -58,7 +58,7 @@
     <div class="flex items-center justify-between">
         <button type="submit" class="rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold tracking-wider text-white uppercase">Save subcategory</button>
         @if ($subcategory->exists)
-            <button type="submit" form="delete-subcategory" class="text-sm font-semibold text-rose-600" onclick="return confirm('Delete this subcategory?')">Delete</button>
+            <button type="submit" form="delete-subcategory" class="text-sm font-semibold text-rose-600" onclick="return confirm('Delete this subcategory and all of its products?')">Delete</button>
         @endif
     </div>
 </form>

@@ -18,14 +18,15 @@ class OrderStatusMail extends Mailable implements ShouldQueue
         public Order $order,
         public string $eventType = 'placed',
     ) {
-        $this->order->loadMissing('items');
+        $this->afterCommit();
+        $this->order->loadMissing(['items.product.images']);
     }
 
     public function envelope(): Envelope
     {
         $subject = $this->eventType === 'placed'
-            ? "Order Confirmed: {$this->order->order_number}"
-            : "Order {$this->order->order_number} Status Updated: " . ucfirst($this->order->status);
+            ? "Your Revecart order {$this->order->order_number} is confirmed"
+            : "Update on Revecart order {$this->order->order_number}: ".ucfirst($this->order->status);
 
         return new Envelope(subject: $subject);
     }
@@ -33,7 +34,17 @@ class OrderStatusMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            view: 'emails.orders.status',
+            html: 'emails.orders.status',
+            text: 'emails.orders.status-text',
+            with: [
+                'orderUrl' => $this->order->user_id
+                    ? route('orders.show', $this->order, absolute: true)
+                    : null,
+                'trackUrl' => route('orders.track', [
+                    'order_number' => $this->order->order_number,
+                ], absolute: true),
+                'storeUrl' => url('/'),
+            ],
         );
     }
 }

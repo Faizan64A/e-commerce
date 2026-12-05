@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\Product;
 use Illuminate\Http\Response;
 
@@ -22,9 +23,15 @@ class SeoController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $posts = Post::query()
+            ->published()
+            ->select(['slug', 'updated_at', 'published_at'])
+            ->get();
+
         $xml = view('seo.sitemap', [
             'categories' => $categories,
             'products' => $products,
+            'posts' => $posts,
         ])->render();
 
         return response($xml, 200, [
@@ -53,16 +60,25 @@ class SeoController extends Controller
             '> Revecart is an online fashion and apparel store offering Pakistani pret, luxurywear, and curated accessories.',
             '',
             '## Main Pages',
-            '- [Home](' . route('products.index') . '): Browse the full collection.',
-            '- [New Arrivals](' . route('products.category', 'new-arrivals') . '): Latest arrivals in the store.',
-            '- [Search](' . route('products.search') . '): Search products by name, category, or description.',
-            '- [Sitemap](' . route('seo.sitemap') . '): Full XML sitemap of all categories and products.',
+            '- [Home]('.route('products.index').'): Browse the full collection.',
+            '- [New Arrivals]('.route('products.category', 'new-arrivals').'): Latest arrivals in the store.',
+            '- [Search]('.route('products.search').'): Search products by name, category, or description.',
+            '- [Blog]('.route('blog.index').'): Editorial guides on pret, menswear, kidswear, and jewelry.',
+            '- [Sitemap]('.route('seo.sitemap').'): Full XML sitemap of all categories, products, and blog posts.',
             '',
             '## Categories',
         ];
 
         foreach ($categories as $category) {
-            $lines[] = '- [' . $category->name . '](' . route('products.category', $category->slug) . ')';
+            $lines[] = '- ['.$category->name.']('.route('products.category', $category->slug).')';
+        }
+
+        $posts = Post::query()->published()->select(['title', 'slug', 'excerpt'])->limit(50)->get();
+        $lines[] = '';
+        $lines[] = '## Blog';
+        foreach ($posts as $post) {
+            $lines[] = '- ['.$post->title.']('.route('blog.show', $post->slug).')'
+                .(filled($post->excerpt) ? ': '.$post->excerpt : '');
         }
 
         $lines[] = '';
@@ -70,11 +86,11 @@ class SeoController extends Controller
 
         foreach ($products as $product) {
             $summary = str($product->description ?? '')->squish()->limit(120)->toString();
-            $lines[] = '- [' . $product->name . '](' . route('products.show', $product->slug) . ')'
-                . ($summary !== '' ? ': ' . $summary : '');
+            $lines[] = '- ['.$product->name.']('.route('products.show', $product->slug).')'
+                .($summary !== '' ? ': '.$summary : '');
         }
 
-        return response(implode("\n", $lines) . "\n", 200, [
+        return response(implode("\n", $lines)."\n", 200, [
             'Content-Type' => 'text/plain; charset=utf-8',
         ]);
     }

@@ -34,7 +34,7 @@
                 </div>
             </div>
 
-            <form id="contact-form" method="POST" action="{{ route('contact.store') }}" class="space-y-5 rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8 lg:col-span-8">
+            <form id="contact-form" method="POST" action="{{ route('contact.store') }}" data-recaptcha-action="contact" class="space-y-5 rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-8 lg:col-span-8">
                 @csrf
                 @include('partials.alerts')
                 <h2 class="font-display text-2xl font-semibold text-[#141413]">Send a Message</h2>
@@ -52,6 +52,7 @@
                     <label class="mb-1.5 block text-xs font-bold tracking-wide text-[#141413] uppercase">Message</label>
                     <textarea name="message" rows="5" required placeholder="How can we help you?" class="w-full px-4 py-3">{{ old('message') }}</textarea>
                 </div>
+                @include('partials.recaptcha')
                 <button type="submit" class="w-full rounded-full bg-[#141413] py-3.5 text-xs font-bold tracking-[0.16em] text-[#FAF9F6] uppercase transition hover:bg-[#2A2927]">
                     Send Message
                 </button>

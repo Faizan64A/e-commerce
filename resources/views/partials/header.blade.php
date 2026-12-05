@@ -88,6 +88,7 @@
             <a href="{{ route('products.category', 'new-arrivals') }}" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase transition hover:text-[#B08D57]">New Arrivals</a>
             <a href="{{ route('products.category', 'formal-wear') }}" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase transition hover:text-[#B08D57]">Formals</a>
             <a href="{{ route('about') }}" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase transition hover:text-[#B08D57]">Atelier</a>
+            <a href="{{ route('blog.index') }}" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase transition hover:text-[#B08D57]">Blog</a>
             <a href="{{ route('contact') }}" class="text-xs font-semibold tracking-[0.14em] text-stone-700 uppercase transition hover:text-[#B08D57]">Contact</a>
         </nav>
     </div>
@@ -111,6 +112,7 @@
                 <a href="{{ route('products.category', 'new-arrivals') }}" class="block rounded-xl px-3.5 py-2 text-sm font-medium text-[#B08D57] hover:bg-[#F3F1EC]">New Arrivals</a>
                 <div class="my-3 border-t border-stone-200"></div>
                 <a href="{{ route('about') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F3F1EC]">About</a>
+                <a href="{{ route('blog.index') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F3F1EC]">Blog</a>
                 <a href="{{ route('contact') }}" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#141413] hover:bg-[#F3F1EC]">Contact</a>
             </nav>
             <div class="space-y-2.5 border-t border-stone-200 bg-white p-5">

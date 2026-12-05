@@ -53,11 +53,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $categoryRows = [
-            ['slug' => 'women', 'name' => 'Women', 'image' => 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=400&fit=crop'],
-            ['slug' => 'men', 'name' => 'Men', 'image' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=400&h=400&fit=crop'],
-            ['slug' => 'kids', 'name' => 'Kids', 'image' => 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=400&h=400&fit=crop'],
-            ['slug' => 'jewelry', 'name' => 'Jewelry', 'image' => 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&h=400&fit=crop'],
-            ['slug' => 'accessories', 'name' => 'Accessories', 'image' => 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&h=400&fit=crop'],
+            ['slug' => 'women', 'name' => 'Women', 'tagline' => 'Pret, Lawn & Formals', 'image' => 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=400&fit=crop'],
+            ['slug' => 'men', 'name' => 'Men', 'tagline' => 'Kurtas & Smart Casuals', 'image' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=400&h=400&fit=crop'],
+            ['slug' => 'kids', 'name' => 'Kids', 'tagline' => 'Comfort & Festive', 'image' => 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=400&h=400&fit=crop'],
+            ['slug' => 'jewelry', 'name' => 'Jewelry', 'tagline' => 'Rings, Earrings & Sets', 'image' => 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&h=400&fit=crop'],
+            ['slug' => 'accessories', 'name' => 'Accessories', 'tagline' => 'Bags, Shawls & More', 'image' => 'https://images.unsplash.com/photo-1544441893-675973e31985?w=400&h=400&fit=crop'],
         ];
 
         $categories = [];
@@ -65,6 +65,8 @@ class DatabaseSeeder extends Seeder
             $categories[$row['slug']] = Category::query()->create([
                 ...$row,
                 'sort_order' => $index + 1,
+                'show_on_home' => true,
+                'home_sort_order' => $index + 1,
             ]);
         }
 
@@ -154,6 +156,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CatalogSeeder::class,
             BannerSeeder::class,
+            BlogSeeder::class,
         ]);
     }
 

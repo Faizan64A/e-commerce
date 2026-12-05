@@ -56,14 +56,10 @@ class SubcategoryController extends Controller
 
     public function destroy(Subcategory $subcategory): RedirectResponse
     {
-        if ($subcategory->products()->exists()) {
-            return back()->withErrors(['subcategory' => 'This subcategory still has products.']);
-        }
-
         $subcategory->delete();
         StorefrontCache::bump();
 
-        return back()->with('status', 'Subcategory removed.');
+        return redirect()->route('admin.subcategories.index')->with('status', 'Subcategory and related products removed.');
     }
 
     /**
@@ -72,9 +68,9 @@ class SubcategoryController extends Controller
     private function validated(Request $request, ?Subcategory $subcategory = null): array
     {
         $data = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
+            'category_id' => ['required', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', Rule::unique('subcategories', 'slug')->ignore($subcategory?->id)],
+            'slug' => ['nullable', 'string', 'max:255', Rule::unique('subcategories', 'slug')->whereNull('deleted_at')->ignore($subcategory?->id)],
             'image_file' => ['nullable', 'image', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);

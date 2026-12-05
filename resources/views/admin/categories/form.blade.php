@@ -41,9 +41,23 @@
             preview.classList.remove('hidden');
         });
     </script>
-    <label class="block text-sm">Sort order
+    <label class="block text-sm">Homepage tagline
+        <input name="tagline" value="{{ old('tagline', $category->tagline) }}" maxlength="120" placeholder="Short line under the name, e.g. Pret, Lawn & Formals" class="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5">
+    </label>
+    <label class="block text-sm">Catalog sort order
         <input type="number" name="sort_order" value="{{ old('sort_order', $category->sort_order) }}" min="0" class="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5">
     </label>
+    <div class="rounded-2xl border border-stone-200 bg-[#FAF9F6] p-4 space-y-3">
+        <p class="text-xs font-semibold tracking-wider text-stone-500 uppercase">Shop by Category (homepage)</p>
+        <p class="text-xs text-stone-500">Show up to 5 categories. Use homepage order to control left-to-right position (1 is first).</p>
+        <label class="flex items-center gap-2 text-sm font-semibold">
+            <input type="hidden" name="show_on_home" value="0">
+            <input type="checkbox" name="show_on_home" value="1" @checked(filter_var(old('show_on_home', $category->show_on_home), FILTER_VALIDATE_BOOLEAN))> Show on homepage
+        </label>
+        <label class="block text-sm">Homepage order
+            <input type="number" name="home_sort_order" value="{{ old('home_sort_order', $category->home_sort_order) }}" min="0" max="99" class="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5">
+        </label>
+    </div>
     <label class="flex items-center gap-2 text-sm font-semibold">
         <input type="hidden" name="is_active" value="0">
         <input type="checkbox" name="is_active" value="1" @checked(filter_var(old('is_active', $category->is_active), FILTER_VALIDATE_BOOLEAN))> Active
@@ -51,7 +65,7 @@
     <div class="flex items-center justify-between">
         <button type="submit" class="rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold tracking-wider text-white uppercase">Save category</button>
         @if ($category->exists)
-            <button type="submit" form="delete-category" class="text-sm font-semibold text-rose-600" onclick="return confirm('Delete this category?')">Delete</button>
+            <button type="submit" form="delete-category" class="text-sm font-semibold text-rose-600" onclick="return confirm('Delete this category and all of its subcategories and products?')">Delete</button>
         @endif
     </div>
 </form>

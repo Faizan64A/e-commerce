@@ -7,6 +7,7 @@ use App\Models\Address;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Support\Provinces;
+use App\Support\Recaptcha;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -27,7 +28,8 @@ class CheckoutController extends Controller
                 ],
                 'payment' => ['required', Rule::in(['cash-on-delivery', 'jazzcash', 'easypaisa'])],
                 'source' => ['nullable', Rule::in(['cart', 'buy_now'])],
-            ]);
+                ...Recaptcha::rules('checkout'),
+            ], Recaptcha::messages());
 
             /** @var Address $savedAddress */
             $savedAddress = $user->addresses()->findOrFail($validated['address_id']);
@@ -56,7 +58,9 @@ class CheckoutController extends Controller
                 'payment' => ['required', Rule::in(['cash-on-delivery', 'jazzcash', 'easypaisa'])],
                 'source' => ['nullable', Rule::in(['cart', 'buy_now'])],
                 'save_address' => ['nullable', 'boolean'],
-            ]);
+                ...Recaptcha::rules('checkout'),
+            ], Recaptcha::messages());
+            unset($data['g-recaptcha-response']);
             $data['used_saved_address'] = false;
             $data['save_address'] = $request->boolean('save_address', true);
         }

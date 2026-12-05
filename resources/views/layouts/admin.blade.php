@@ -17,6 +17,7 @@
             'Overview' => [
                 ['admin.dashboard', 'Dashboard'],
                 ['admin.orders.index', 'Orders'],
+                ['admin.shipping.index', 'Shipping'],
                 ['admin.seo.index', 'SEO'],
             ],
             'Catalog' => [
@@ -24,6 +25,7 @@
                 ['admin.categories.index', 'Categories'],
                 ['admin.subcategories.index', 'Subcategories'],
                 ['admin.banners.index', 'Promo Banners'],
+                ['admin.blog.index', 'Blog'],
                 ['admin.suppliers.index', 'Suppliers'],
             ],
             'People' => [
@@ -108,5 +110,6 @@
             </main>
         </div>
     </div>
+    @stack('scripts')
 </body>
 </html>

@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderStatusMail;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -24,6 +27,8 @@ class StoreCheckoutTest extends TestCase
 
     public function test_guest_can_add_a_variant_and_place_an_order(): void
     {
+        Mail::fake();
+
         $variant = $this->variant(8);
 
         $this->keepCookies($this->postJson('/cart', [
@@ -48,6 +53,18 @@ class StoreCheckoutTest extends TestCase
             'user_id' => null,
         ]);
         $this->assertSame(6, $variant->fresh()->stock);
+
+        Mail::assertQueued(OrderStatusMail::class, function (OrderStatusMail $mail): bool {
+            return $mail->eventType === 'placed'
+                && $mail->hasTo('sara@example.com')
+                && $mail->order->items->isNotEmpty();
+        });
+
+        $order = Order::query()->firstOrFail();
+        $html = (new OrderStatusMail($order, 'placed'))->render();
+        $this->assertStringContainsString($order->order_number, $html);
+        $this->assertStringContainsString('Thank you, Sara Ali.', $html);
+        $this->assertStringContainsString($order->shipping_fee === 0 ? 'Free' : (string) $order->shipping_fee, $html);
     }
 
     public function test_login_keeps_the_guest_cart(): void

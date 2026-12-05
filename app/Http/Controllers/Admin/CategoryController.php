@@ -17,13 +17,19 @@ class CategoryController extends Controller
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::query()->withCount(['products', 'subcategories'])->orderBy('sort_order')->paginate(12),
+            'categories' => Category::query()
+                ->withCount(['products', 'subcategories'])
+                ->orderByDesc('show_on_home')
+                ->orderBy('home_sort_order')
+                ->orderBy('sort_order')
+                ->paginate(12),
+            'homeSlotsUsed' => Category::query()->where('show_on_home', true)->count(),
         ]);
     }
 
     public function create(): View
     {
-        return view('admin.categories.form', ['category' => new Category(['is_active' => true, 'sort_order' => 0])]);
+        return view('admin.categories.form', ['category' => new Category(['is_active' => true, 'sort_order' => 0, 'show_on_home' => false, 'home_sort_order' => 0])]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -49,14 +55,10 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        if ($category->products()->exists()) {
-            return back()->withErrors(['category' => 'This category still has products.']);
-        }
-
         $category->delete();
         StorefrontCache::bump();
 
-        return back()->with('status', 'Category removed.');
+        return redirect()->route('admin.categories.index')->with('status', 'Category and related catalog items removed.');
     }
 
     /**
@@ -64,11 +66,27 @@ class CategoryController extends Controller
      */
     private function validated(Request $request, ?Category $category = null): array
     {
+        $showOnHome = $request->boolean('show_on_home');
+        $homeSlotsUsed = Category::query()
+            ->where('show_on_home', true)
+            ->when($category, fn ($query) => $query->whereKeyNot($category->id))
+            ->count();
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($category?->id)],
+            'slug' => ['nullable', 'string', 'max:255', Rule::unique('categories', 'slug')->whereNull('deleted_at')->ignore($category?->id)],
+            'tagline' => ['nullable', 'string', 'max:120'],
             'image_file' => ['nullable', 'image', 'max:5120'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'home_sort_order' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'show_on_home' => [
+                Rule::excludeIf(! $showOnHome),
+                function (string $attribute, mixed $value, \Closure $fail) use ($homeSlotsUsed): void {
+                    if ($homeSlotsUsed >= Category::HOME_LIMIT) {
+                        $fail('Homepage Shop by Category can show at most '.Category::HOME_LIMIT.' categories.');
+                    }
+                },
+            ],
         ]);
 
         if ($request->hasFile('image_file')) {
@@ -84,7 +102,11 @@ class CategoryController extends Controller
             ? Str::slug($data['slug'])
             : Str::slug($data['name']);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+        $data['home_sort_order'] = (int) ($data['home_sort_order'] ?? 0);
+        $data['tagline'] = isset($data['tagline']) ? trim((string) $data['tagline']) : null;
+        $data['tagline'] = $data['tagline'] === '' ? null : $data['tagline'];
         $data['is_active'] = $request->boolean('is_active');
+        $data['show_on_home'] = $showOnHome;
 
         return $data;
     }

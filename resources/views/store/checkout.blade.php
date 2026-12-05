@@ -151,6 +151,7 @@
                             <span class="text-[#141413]">Total</span>
                             <span id="checkout-total" class="text-[#141413]">₨{{ number_format($subtotal + $shipping) }}</span>
                         </div>
+                        @include('partials.recaptcha')
                         <button type="button" id="place-order" class="mt-2 w-full rounded-full bg-[#B08D57] py-4 text-xs font-bold tracking-[0.16em] text-[#141413] uppercase transition hover:bg-[#c4a068] disabled:cursor-not-allowed disabled:opacity-50" @disabled(count($lines) === 0)>
                             Place Order
                         </button>

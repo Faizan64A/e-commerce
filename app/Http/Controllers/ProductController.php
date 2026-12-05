@@ -19,7 +19,7 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        $key = StorefrontCache::listingKey('home', 1, 'categorized-v3');
+        $key = StorefrontCache::listingKey('home', 1, 'categorized-v4');
 
         $payload = Cache::remember($key, now()->addMinutes(30), function (): array {
             $categories = Category::query()
@@ -27,6 +27,22 @@ class ProductController extends Controller
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get();
+
+            $departmentCategories = Category::query()
+                ->where('is_active', true)
+                ->where('show_on_home', true)
+                ->orderBy('home_sort_order')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(Category::HOME_LIMIT)
+                ->get(['id', 'name', 'slug', 'image', 'tagline'])
+                ->map(fn (Category $category): array => [
+                    'name' => $category->name,
+                    'slug' => $category->slug,
+                    'image' => $category->image,
+                    'tagline' => $category->tagline,
+                ])
+                ->all();
 
             $categorySections = [];
             foreach ($categories as $category) {
@@ -82,6 +98,8 @@ class ProductController extends Controller
                 ->all();
 
             return [
+                'departmentCategories' => $departmentCategories,
+                'activeCategoryCount' => $categories->count(),
                 'categorySections' => $categorySections,
                 'bannersAfterDepartments' => $bannersAfterDepartments,
                 'bannersAfterCategory' => $bannersAfterCategory,

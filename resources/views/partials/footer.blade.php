@@ -32,6 +32,7 @@
                     <li><a href="{{ route('orders.track') }}" class="transition hover:text-white">Track Order</a></li>
                     <li><a href="{{ route('about') }}" class="transition hover:text-white">About Us</a></li>
                     <li><a href="{{ route('contact') }}" class="transition hover:text-white">Contact Us</a></li>
+                    <li><a href="{{ route('blog.index') }}" class="transition hover:text-white">Blog</a></li>
                     <!-- <li><a href="{{ route('size-guide') }}" class="transition hover:text-white">Size Guide</a></li> -->
                     <li><a href="{{ route('returns') }}" class="transition hover:text-white">Returns &amp; Exchanges</a></li>
                 </ul>

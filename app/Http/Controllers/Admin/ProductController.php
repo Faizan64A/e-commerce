@@ -125,10 +125,12 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'supplier_id' => ['required', 'exists:suppliers,id'],
-            'category_id' => ['required', 'exists:categories,id'],
+            'category_id' => ['required', Rule::exists('categories', 'id')->whereNull('deleted_at')],
             'subcategory_id' => [
                 'nullable',
-                Rule::exists('subcategories', 'id')->where('category_id', $request->integer('category_id')),
+                Rule::exists('subcategories', 'id')
+                    ->where('category_id', $request->integer('category_id'))
+                    ->whereNull('deleted_at'),
             ],
             'description' => ['required', 'string', 'max:5000'],
             'price' => ['required', 'integer', 'min:0'],

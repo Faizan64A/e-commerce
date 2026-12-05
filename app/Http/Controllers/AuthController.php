@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\WelcomeMail;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\FavoriteService;
+use App\Support\Recaptcha;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
@@ -41,7 +44,10 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-        ]);
+            ...Recaptcha::rules('login'),
+        ], Recaptcha::messages());
+
+        unset($credentials['g-recaptcha-response']);
 
         $guestSession = $request->session()->getId();
 
@@ -68,7 +74,10 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            ...Recaptcha::rules('register'),
+        ], Recaptcha::messages());
+
+        unset($data['g-recaptcha-response']);
 
         $guestSession = $request->session()->getId();
 
@@ -82,6 +91,8 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $cart->adoptGuest($guestSession, $user);
         $favorites->adoptGuest($guestSession, $user);
+
+        Mail::to($user->email)->queue(new WelcomeMail($user));
 
         return redirect()->route('products.index')->with('status', 'Welcome to Revecart.');
     }
@@ -97,7 +108,10 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $request->validate(['email' => ['required', 'email']]);
+        $request->validate([
+            'email' => ['required', 'email'],
+            ...Recaptcha::rules('forgot_password'),
+        ], Recaptcha::messages());
 
         $status = Password::sendResetLink($request->only('email'));
 
@@ -112,7 +126,8 @@ class AuthController extends Controller
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            ...Recaptcha::rules('reset_password'),
+        ], Recaptcha::messages());
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
